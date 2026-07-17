@@ -1,5 +1,6 @@
 import threading
 from collections import Counter
+from datetime import datetime
 from typing import Optional
 
 from fastapi import APIRouter, HTTPException, Body, Request, Response
@@ -68,18 +69,22 @@ def guardar_tipo(place_id: str, body: dict = Body(...)):
         raise HTTPException(400, "tipo requerido")
     if fdb is None:
         raise HTTPException(503, "Firestore no disponible")
-    fdb.collection("candidatos").document(place_id.replace("/", "__")).update({"tipo": tipo})
+    fecha = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    fdb.collection("candidatos").document(place_id.replace("/", "__")).update({
+        "tipo": tipo, "fecha_actualizacion": fecha,
+    })
     # Mutar el cache en memoria directamente
     with cache._cache_lock:
         snap = list(cache._cands_cache)
     for c in snap:
         if c.get("place_id") == place_id:
             c["tipo"] = tipo
+            c["fecha_actualizacion"] = fecha
             break
     with cache._cache_lock:
         cache._cands_cache[:] = snap
     threading.Thread(target=cache.rebuild_slim_json, args=(snap,), daemon=True).start()
-    return {"ok": True}
+    return {"ok": True, "place_id": place_id, "tipo": tipo, "fecha_actualizacion": fecha}
 
 
 @router.get("/api/colonias")

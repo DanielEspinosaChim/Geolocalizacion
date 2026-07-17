@@ -115,7 +115,7 @@ function RutaPorColonia({
             : 'Solo hay 1 negocio informal aquí; una ruta necesita al menos 2.'}
         </p>
       ) : null}
-      <Button full variant="secondary" loading={calculando} disabled={insuficiente} onClick={generar}>
+      <Button full loading={calculando} disabled={insuficiente} onClick={generar}>
         {calculando ? null : <Car className="h-4 w-4" aria-hidden="true" />} Generar ruta de colonia
       </Button>
     </PanelSection>

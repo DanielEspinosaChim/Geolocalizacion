@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { useConfirm, type ConfirmOptions } from '@shared/ui';
 import { haversineM, obtenerGPS } from '@shared/lib/geo';
 import { useActualizarReporte } from '../api/useReportes';
@@ -49,6 +50,10 @@ async function capturarVerificacion(
 export function useResolverConGPS() {
   const actualizar = useActualizarReporte();
   const confirm = useConfirm();
+  // getCurrentPosition puede tardar varios segundos: sin este estado el botón
+  // no daba ninguna señal mientras tanto (actualizar.isPending seguía en false
+  // porque la mutación ni se había disparado) y parecía colgado.
+  const [buscandoGPS, setBuscandoGPS] = useState(false);
 
   async function avanzar(reporte: Reporte) {
     const nuevo = siguienteStatus(reporte.status);
@@ -56,12 +61,15 @@ export function useResolverConGPS() {
 
     let updates: Record<string, unknown> = { status: nuevo };
     if (nuevo === 'resuelto' && reporte.lat != null && reporte.lng != null) {
-      const verificacion = await capturarVerificacion(reporte.lat, reporte.lng, confirm);
+      setBuscandoGPS(true);
+      const verificacion = await capturarVerificacion(reporte.lat, reporte.lng, confirm).finally(() =>
+        setBuscandoGPS(false),
+      );
       if (verificacion === 'cancelado') return;
       updates = { ...updates, ...verificacion };
     }
     actualizar.mutate({ id: reporte.id, updates });
   }
 
-  return { avanzar, isPending: actualizar.isPending };
+  return { avanzar, isPending: actualizar.isPending || buscandoGPS };
 }

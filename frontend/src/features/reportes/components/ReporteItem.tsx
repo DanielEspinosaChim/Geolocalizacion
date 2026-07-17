@@ -41,8 +41,8 @@ export function ReporteItem({ reporte: r, onIr }: ReporteItemProps) {
       ) : null}
       <div className="flex gap-1.5">
         {r.status !== 'resuelto' ? (
-          <Button variant="secondary" size="sm" disabled={isPending} onClick={() => void avanzar(r)} className="flex-1">
-            {r.status === 'pendiente' ? (
+          <Button variant="secondary" size="sm" loading={isPending} onClick={() => void avanzar(r)} className="flex-1">
+            {isPending ? null : r.status === 'pendiente' ? (
               <>
                 <Play className="h-4 w-4" aria-hidden="true" /> En proceso
               </>

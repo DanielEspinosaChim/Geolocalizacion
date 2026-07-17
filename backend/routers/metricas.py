@@ -23,11 +23,12 @@ def get_predicciones():
             for row in reader:
                 try:
                     result.append({
-                        "zona_id":    row.get("zona_id", ""),
-                        "lat_centro": float(row.get("lat_centro", 0)),
-                        "lon_centro": float(row.get("lon_centro", 0)),
-                        "score_100":  float(row.get("score_100", 50)),
-                        "nivel":      row.get("nivel", "Medio"),
+                        "zona_id":             row.get("zona_id", ""),
+                        "lat_centro":          float(row.get("lat_centro", 0)),
+                        "lon_centro":          float(row.get("lon_centro", 0)),
+                        "prob_formalizacion":  float(row.get("prob_formalizacion", 0.5)),
+                        "score_100":           float(row.get("score_100", 50)),
+                        "nivel":               row.get("nivel", "Medio"),
                     })
                 except (ValueError, KeyError):
                     continue
@@ -50,13 +51,24 @@ def get_indice():
     n_formales_total = m + n_formales_otros + n_formales_base
     n_inf_obs        = 5_966    # informales confirmados (es_informal=True)
     n_gmaps          = 23_292   # negocios reales en Google Maps (sin excluidos)
+    n_gmaps_csv      = 29_234   # filas crudas del CSV descargado (GMaps + OSM)
+
+    # Segunda ancla: captura-recaptura GMaps × OSM (Paso 5), independiente del
+    # α de visibilidad. Mismas fuentes de cruce.py + BASE.xlsx que las de arriba.
+    osm_total      = 2_556    # negocios OSM únicos (fuente=osm, sin excluidos)
+    osm_overlap    = 402      # OSM ∩ GMaps a <150m con nombre similar (fuzzy≥80)
+    n_denue_merida = 56_014   # DENUE filtrado a municipio=Mérida (vs 144,576 de la zona metropolitana)
+    n_canaco_total = 11_968   # directorio CANACO Mérida, deduplicado (BASE.xlsx)
+    osm_n_denue    = 1_010    # OSM ∩ DENUE (subconjunto de m que vino de OSM)
+    osm_n_canaco   = 243      # OSM ∩ CANACO (subconjunto de n_formales_base que vino de OSM)
 
     p_formal      = m / N1
     multiplicador = N1 / m
 
     escenarios = []
     for alpha, etiqueta in [(1.0, "Límite inferior"), (0.80, "Conservador"),
-                             (0.65, "Estimación central"), (0.50, "Límite superior")]:
+                             (0.65, "Estimación central"), (0.50, "Límite superior"),
+                             (0.40, "Límite superior realista")]:
         p_inf  = alpha * p_formal
         N_inf  = n_inf_obs / p_inf
         indice = N_inf / (N1 + N_inf)
@@ -74,6 +86,12 @@ def get_indice():
     ic_low_pct  = round(ci_low  / (N1 + ci_low)  * 100, 1)
     ic_high_pct = round(ci_high / (N1 + ci_high) * 100, 1)
 
+    # Chapman: estimador insesgado de captura-recaptura. N̂ = (n1+1)(n2+1)/(m+1) − 1.
+    n1_chapman          = n_gmaps - osm_total  # GMaps limpio sin los negocios que ya vinieron de OSM
+    n_estimado_chapman  = round((n1_chapman + 1) * (osm_total + 1) / (osm_overlap + 1) - 1)
+    n_inf_chapman       = n_estimado_chapman - n_denue_merida
+    chapman_indice_pct  = round(n_inf_chapman / n_estimado_chapman * 100, 1) if n_estimado_chapman else 0.0
+
     return {
         "datos_entrada": {
             "N1_denue":         N1,
@@ -83,13 +101,35 @@ def get_indice():
             "n_formales_base":  n_formales_base,
             "n_inf_observados": n_inf_obs,
             "n_gmaps_negocios": n_gmaps,
-            "n_gmaps_csv":      29_234,
+            "n_gmaps_csv":      n_gmaps_csv,
         },
         "cobertura_gmaps_pct":   round(p_formal * 100, 2),
         "multiplicador":          round(multiplicador, 2),
         "escenarios":             escenarios,
         "ic95_indice_inferior":   {"low": ic_low_pct, "high": ic_high_pct},
         "central_indice_pct":     escenarios[2]["indice_pct"],
+        "fuentes": {
+            "gmaps_csv":      n_gmaps_csv,
+            "gmaps_raw":      n_gmaps_csv - osm_total,
+            "gmaps_limpio":   n1_chapman,
+            "osm_total":      osm_total,
+            "osm_denue":      osm_n_denue,
+            "osm_canaco":     osm_n_canaco,
+            "gm_denue":       m - osm_n_denue,
+            "gm_canaco":      n_formales_base - osm_n_canaco,
+            "denue_total":    N1,
+            "canaco_total":   n_canaco_total,
+            "gm_osm_overlap": osm_overlap,
+        },
+        "chapman": {
+            "n1_gmaps_limpio":  n1_chapman,
+            "n2_osm":           osm_total,
+            "overlap":          osm_overlap,
+            "n_denue_ancla":    n_denue_merida,
+            "N_estimado_total": n_estimado_chapman,
+            "N_inf_estimado":   max(0, n_inf_chapman),
+            "indice_pct":       chapman_indice_pct,
+        },
         "referencia_inegi":       "57–60% informalidad laboral Yucatán (INEGI 2023)",
         "metodo":                 "Estimador de Razón / Multiplier Method",
         "referencias": [

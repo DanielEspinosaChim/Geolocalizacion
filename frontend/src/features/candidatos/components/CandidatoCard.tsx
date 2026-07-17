@@ -50,7 +50,7 @@ export function CandidatoCard({ candidato, accion }: CandidatoCardProps) {
           />
         </div>
         <Button
-          disabled={guardar.isPending || tipo === tipoDe(candidato)}
+          disabled={guardar.isPending}
           onClick={() => guardar.mutate({ placeId: candidato.place_id, tipo })}
         >
           {guardar.isPending ? 'Guardando…' : 'Guardar'}

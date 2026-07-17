@@ -9,7 +9,7 @@ import type { PropsWithChildren } from 'react';
  */
 export function Reveal({ children }: PropsWithChildren) {
   const sinMovimiento = useReducedMotion();
-  if (sinMovimiento) return <>{children}</>;
+  if (sinMovimiento) return children;
   return (
     <motion.div
       initial={{ opacity: 0, y: 28 }}

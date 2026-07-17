@@ -6,7 +6,12 @@ import type { useCalcularRuta } from './useRuta';
 type Calcular = ReturnType<typeof useCalcularRuta>;
 
 /** Selección de paradas a mano: alta/baja con tope y cálculo de la mejor ruta. */
-export function useSeleccionRuta(inicial: string[] | undefined, calcular: Calcular) {
+export function useSeleccionRuta(
+  inicial: string[] | undefined,
+  calcular: Calcular,
+  /** Limpia la ruta por colonia: la manual siempre debe ganarle si se recalcula. */
+  onCalcular?: () => void,
+) {
   const [seleccion, setSeleccion] = useState<ReadonlySet<string>>(() => new Set(inicial ?? []));
 
   function toggle(placeId: string) {
@@ -23,6 +28,7 @@ export function useSeleccionRuta(inicial: string[] | undefined, calcular: Calcul
       toast.error(`Selecciona al menos ${MIN_PARADAS} puntos.`);
       return;
     }
+    onCalcular?.();
     calcular.mutate([...seleccion]);
   }
 

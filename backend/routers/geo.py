@@ -1,10 +1,11 @@
+import csv
 import json
 
 from fastapi import APIRouter, Request
 
 from backend.core.auth import require_admin
 from backend.core.config import (COLONIAS_GEOJSON, MUNICIPIO_GEOJSON,
-                                  AGEBS_GEOJSON, MUNICIPIOS_YUC)
+                                  AGEBS_GEOJSON, MUNICIPIOS_YUC, PRED)
 from backend.core.firebase import fdb
 
 router = APIRouter()
@@ -23,10 +24,40 @@ def _load_geojson(path) -> dict:
         return json.load(f)
 
 
-# ── Zonas (polígonos de colonias para el mapa) ────────────────────────────────
+# ── Zonas ML (celdas de 500m con score de probabilidad, para la capa de calor) ─
+# Consumida por frontend/src/features/colonias-zonas/api/useZonas.ts.
 
 @router.get("/api/zonas")
 def get_zonas():
+    if not PRED.exists():
+        return []
+    try:
+        result = []
+        with open(PRED, newline="", encoding="utf-8") as f:
+            for row in csv.DictReader(f):
+                try:
+                    result.append({
+                        "zona_id":            row.get("zona_id", ""),
+                        "lat_centro":         float(row.get("lat_centro", 0)),
+                        "lon_centro":         float(row.get("lon_centro", 0)),
+                        "prob_formalizacion": float(row.get("prob_formalizacion", 0.5)),
+                        "score_100":          float(row.get("score_100", 50)),
+                        "nivel":              row.get("nivel", "Medio"),
+                    })
+                except (ValueError, KeyError):
+                    continue
+        return result
+    except Exception as e:
+        print(f"  [zonas] Error leyendo CSV: {e}")
+        return []
+
+
+# ── Zonas de campaña (polígonos de colonias, colección Firestore "zonas") ─────
+# No la consume ningún feature activo del frontend (solo scripts/actualizar_*);
+# se conserva en un path propio para no perder la funcionalidad.
+
+@router.get("/api/zonas-campana")
+def get_zonas_campana():
     if fdb is None:
         return []
     result = []

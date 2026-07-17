@@ -64,8 +64,9 @@ async function capturarGPS(base: string, negocio: NegocioCampana, onDone: () => 
       visita_precision: pos.precision,
     };
     if (negocio.lat != null && negocio.lng != null) {
-      const dist = haversineM(negocio.lat, negocio.lng, pos.lat, pos.lng);
-      if (dist < 10_000) gps.visita_distancia = dist;
+      // Sin tope de distancia: el badge existe justo para avisar "estás lejos",
+      // así que una captura válida nunca debe ocultarse por dar un número grande.
+      gps.visita_distancia = haversineM(negocio.lat, negocio.lng, pos.lat, pos.lng);
     }
     // Dirección legible del punto de la visita (paridad con el legacy).
     // reverseGeocode nunca lanza: si Nominatim falla devuelve "lat, lng".

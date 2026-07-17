@@ -79,6 +79,12 @@ export function ScrollSuave({ children }: PropsWithChildren) {
   return (
     <div
       ref={ref}
+      role="region"
+      aria-label="Contenido con scroll suave"
+      // El contenedor no es "interactivo" para jsx-a11y, pero necesita foco de
+      // teclado a propósito: es el scroll-container real (lenis), y sin poder
+      // enfocarlo un usuario de teclado no podría bajar con flechas/Page Down.
+      // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
       tabIndex={0}
       className="scrollbar-slim h-full overflow-y-auto outline-none"
     >

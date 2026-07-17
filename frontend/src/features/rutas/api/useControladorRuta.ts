@@ -25,7 +25,10 @@ export function useControladorRuta() {
   const calcular = useCalcularRuta();
   const calcularColonia = useCalcularRutaColonia();
   const capas = useCapas();
-  const seleccion = useSeleccionRuta(rutaCampana, calcular);
+  // Cada modo resetea al otro antes de calcular: sin esto, una ruta por
+  // colonia calculada antes se quedaba pegada (calcularColonia.data nunca se
+  // limpiaba solo) y tapaba la ruta manual recién calculada, o viceversa.
+  const seleccion = useSeleccionRuta(rutaCampana, calcular, () => calcularColonia.reset());
   const ruta = calcularColonia.data ?? calcular.data;
   const calculando = calcular.isPending || calcularColonia.isPending;
 
@@ -60,7 +63,10 @@ export function useControladorRuta() {
     rutaCampana,
     campanaOrigen,
     ...seleccion,
-    calcularColonia: (colonia: string, limite: number) => calcularColonia.mutate({ colonia, limite }),
+    calcularColonia: (colonia: string, limite: number) => {
+      calcular.reset();
+      calcularColonia.mutate({ colonia, limite });
+    },
     // Limpiar debe borrar TAMBIÉN la ruta calculada (distancia/tiempo), no solo
     // la selección: reseteamos ambas mutaciones para que RutaInfo desaparezca.
     limpiar: () => {
