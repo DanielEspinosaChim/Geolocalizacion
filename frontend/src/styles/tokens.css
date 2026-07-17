@@ -1,0 +1,152 @@
+/* ════════════════════════════════════════════════════════════════════
+   Design tokens — ÚNICA fuente de verdad de color/forma.
+   Valores HSL sin hsl() para que Tailwind componga alpha (<alpha-value>).
+   Tema por defecto: claro estilo "mapa" (neutros tipo Google Maps —
+   superficies blancas sólidas elevadas por sombra, no por transparencia —
+   con indigo #4648d4 como color de marca propio).
+   El tema oscuro (identidad anterior) queda como opt-in vía data-theme.
+   ════════════════════════════════════════════════════════════════════ */
+:root {
+  /* superficies */
+  --bg: 210 17% 98%; /* ≈ #f8f9fa */
+  --surface: 0 0% 100%; /* ≈ #ffffff */
+  --surface-raised: 210 12% 95%; /* ≈ #f1f3f4 — hover/campos */
+  --border: 220 9% 87%; /* ≈ #dadce0 */
+
+  /* texto */
+  --fg: 225 6% 13%; /* ≈ #202124 */
+  --fg-muted: 213 5% 39%; /* ≈ #5f6368 */
+  --fg-subtle: 207 5% 52%; /* ≈ #80868b */
+
+  /* marca — azul marino (#111E4C) como color principal, ocre (#C77B2C) como
+     secundario/acento. Cambiar estos tokens re-tinta toda la app. */
+  --primary: 227 63% 18%; /* ≈ #111E4C */
+  --primary-strong: 227 64% 13%; /* marino más profundo (gradiente/hover) */
+  --primary-fg: 0 0% 100%;
+
+  --secondary: 31 64% 48%; /* ≈ #C77B2C */
+  --secondary-strong: 31 64% 40%;
+  --secondary-fg: 0 0% 100%;
+
+  /* Barra de aplicación (header): marino fijo en AMBOS temas, para que el texto
+     blanco de las pestañas/controles siempre contraste. No se ata a --primary,
+     que en oscuro se aclara para servir de acento. */
+  --appbar: 227 63% 18%;
+  --appbar-strong: 227 64% 12%;
+  --appbar-fg: 0 0% 100%;
+
+  /* semánticos (estado de formalización, alertas) */
+  --success: 138 68% 30%; /* ≈ #188038 — formal */
+  --warning: 31 100% 35%; /* ≈ #b55d00 — en proceso */
+  --danger: 4 71% 50%; /* ≈ #d93025 — informal */
+
+  /* ── superficies flotantes sobre el mapa ─────────────────────────────
+     Antes eran translúcidas (liquid glass); el lenguaje actual es el de
+     Google Maps: blanco sólido + sombra de elevación. Se conservan los
+     nombres para no tocar consumidores; el tema oscuro los redefine. */
+  --glass-surface: 0 0% 100%;
+  --glass-border: 220 9% 87%;
+  --blur-glass: 12px;
+  /* Elevación flotante de Google (rgba(60,64,67,…) ≈ hsl(206 6% 25%)). */
+  --shadow-glass: 0 1px 2px hsl(206 6% 25% / 0.3), 0 2px 6px 2px hsl(206 6% 25% / 0.15);
+
+  /* tintes de fila por categoría de la canasta (pasteles suaves del Excel de
+     CANACO). Como fondo de tabla, se redefinen en el tema oscuro para no quedar
+     claros sobre texto claro. */
+  --cat-frutas: 205 63% 96%;
+  --cat-vegetales: 147 45% 95%;
+  --cat-abarrotes: 46 77% 95%;
+  --cat-carnes: 6 76% 96%;
+  --cat-leches: 288 38% 95%;
+  --cat-higiene: 224 100% 97%;
+  --cat-farmaceuticos: 30 79% 95%;
+
+  /* forma — tarjetas contenidas, controles suaves, pills para chips/nav */
+  --radius-card: 12px;
+  --radius-control: 8px;
+
+  /* tipografía — sustituye los tamaños arbitrarios que había dispersos */
+  --text-2xs: 0.625rem; /* 10px — metadatos, badges */
+  --text-xs2: 0.6875rem; /* 11px — chips, celdas densas */
+
+  /* sombras — escala nombrada en vez de shadow-lg/2xl arbitrarios */
+  --shadow-card: 0 1px 2px hsl(206 6% 25% / 0.15), 0 1px 3px 1px hsl(206 6% 25% / 0.08);
+  --shadow-overlay: 0 8px 24px hsl(206 6% 25% / 0.25);
+
+  /* motion */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --duration-fast: 150ms;
+
+  /* z-index — escala nombrada (hoy Modal usa z-40/z-50 sueltos) */
+  --z-map: 10;
+  --z-panel: 20;
+  --z-overlay: 40;
+  --z-modal: 50;
+  --z-toast: 60;
+
+  /* ── scrollbar ──────────────────────────────────────────────────────────
+     Excepción deliberada a la convención del archivo: aquí guardamos colores
+     ya resueltos, no tripletas HSL. Las pseudo-clases ::-webkit-scrollbar-*
+     no se benefician del truco de <alpha-value> de Tailwind (nunca pasan por
+     una utilidad), y así cualquier contenedor puede redefinir el color con
+     una sola declaración. Ver `.scrollbar-*` en index.css. */
+  --scrollbar-size: 12px;
+  /* Grosor visible del pulgar = --scrollbar-size − 2 × --scrollbar-inset. */
+  --scrollbar-inset: 3px;
+  --scrollbar-track-color: transparent;
+  --scrollbar-thumb-color: hsl(var(--fg-subtle) / 0.45);
+  --scrollbar-thumb-color-hover: hsl(var(--fg-subtle) / 0.75);
+}
+
+/* Tema oscuro (identidad anterior de GeoFormal): solo se reescriben tokens,
+   ninguna clase cambia. */
+[data-theme='dark'] {
+  /* Marino profundo derivado del brand (#111E4C, hue 227). Los pasos de
+     superficie y los textos suben de luminosidad para contrastar bien con el
+     modo claro y entre sí. */
+  --bg: 226 45% 8%; /* casi negro azulado */
+  --surface: 226 38% 13%;
+  --surface-raised: 226 33% 18%;
+  --border: 226 26% 28%; /* más claro y menos saturado: separa tarjetas */
+
+  --fg: 214 100% 95%; /* texto principal muy claro */
+  --fg-muted: 215 22% 74%; /* secundario legible */
+  --fg-subtle: 216 18% 60%; /* terciario aún legible (antes quedaba apagado) */
+
+  /* En oscuro el marino se aclara para leerse como acento sobre fondo oscuro;
+     el ocre sube un poco de luminosidad por la misma razón. */
+  --primary: 224 76% 64%;
+  --primary-strong: 224 70% 56%;
+  --primary-fg: 222 47% 11%;
+
+  --secondary: 31 74% 58%;
+  --secondary-strong: 31 74% 50%;
+  --secondary-fg: 222 47% 11%;
+
+  --success: 142 71% 45%; /* ≈ #22c55e */
+  --warning: 25 95% 53%; /* ≈ #f97316 */
+  --danger: 0 72% 51%; /* ≈ #dc2626 */
+
+  /* superficies flotantes sobre fondo oscuro: superficie y borde del tema,
+     sombra negra más profunda para que la elevación se lea. */
+  --glass-surface: 226 38% 13%;
+  --glass-border: 226 26% 28%;
+  --shadow-glass: 0 1px 2px hsl(226 45% 4% / 0.5), 0 2px 8px 2px hsl(226 45% 4% / 0.4);
+
+  --shadow-card: 0 1px 3px hsl(var(--bg) / 0.4);
+  --shadow-overlay: 0 25px 50px -12px hsl(var(--bg) / 0.7);
+
+  /* Sobre fondo oscuro el pulgar necesita menos opacidad para leerse igual. */
+  --scrollbar-thumb-color: hsl(var(--fg-subtle) / 0.35);
+  --scrollbar-thumb-color-hover: hsl(var(--fg-subtle) / 0.65);
+
+  /* Tintes de categoría en oscuro: mismo matiz, muy baja luminosidad para que
+     apenas se distingan de la superficie y el texto claro siga legible. */
+  --cat-frutas: 205 35% 14%;
+  --cat-vegetales: 147 30% 13%;
+  --cat-abarrotes: 46 32% 14%;
+  --cat-carnes: 6 38% 15%;
+  --cat-leches: 288 25% 15%;
+  --cat-higiene: 224 40% 15%;
+  --cat-farmaceuticos: 30 38% 14%;
+}
