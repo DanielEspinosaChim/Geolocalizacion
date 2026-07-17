@@ -1,6 +1,13 @@
 #!include:.gitignore
 !service_account.json
 
+# frontend/.gitignore excluye node_modules/dist para git, pero #!include solo
+# lee el .gitignore de la raíz — sin esto, gcloud builds submit empaqueta y
+# sube los ~360 MB de node_modules cada vez (el build se instala solo desde
+# pnpm-lock.yaml dentro del Dockerfile, así que sobra por completo).
+frontend/node_modules/
+frontend/dist/
+
 # Archivos grandes que no van al contenedor
 data/raw/
 data/uploads/

@@ -18,6 +18,7 @@ export function useEscanearFactura(year: string) {
       const data = await apiClient.postForm<unknown>(`/canasta/${year}/scan-invoice`, form);
       return scanRespuestaSchema.parse(data).items;
     },
-    meta: { errorMessage: 'No se pudo analizar la imagen' },
+    // Sin errorMessage fijo: el backend devuelve el motivo real (init de
+    // Gemini, JSON inválido, etc.) en `detail` — mostrar ese, no uno genérico.
   });
 }

@@ -1,6 +1,8 @@
 import io
 import json
 import re
+import sys
+import traceback
 from datetime import datetime
 from difflib import SequenceMatcher
 from fastapi import APIRouter, HTTPException, Body, UploadFile, File
@@ -794,6 +796,8 @@ async def scan_invoice(year: str, imagen: UploadFile = File(...)):
     except ImportError:
         raise HTTPException(503, "Instala google-genai: pip install google-genai")
     except Exception as e:
+        print(f"  [scan-invoice] Fallo al inicializar Gemini: {e!r}", file=sys.stderr, flush=True)
+        traceback.print_exc(file=sys.stderr)
         raise HTTPException(503, f"No se pudo inicializar Gemini: {e}")
 
     try:
@@ -825,6 +829,8 @@ async def scan_invoice(year: str, imagen: UploadFile = File(...)):
     except HTTPException:
         raise
     except Exception as e:
+        print(f"  [scan-invoice] Fallo al procesar imagen: {e!r}", file=sys.stderr, flush=True)
+        traceback.print_exc(file=sys.stderr)
         raise HTTPException(500, f"Error al procesar imagen: {e}")
 
     # Cargar catálogo para hacer el matching
