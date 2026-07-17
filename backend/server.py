@@ -64,9 +64,12 @@ async def _auth_barrier(request: Request, call_next):
 
 
 # ── Static files ──────────────────────────────────────────────────────────────
+# El frontend es una SPA React (Vite): se sirve el build desde frontend/dist.
+# /assets: bundles de Vite (check_dir=False → en dev se usa el server de Vite).
 
-app.mount("/css", StaticFiles(directory=str(FRONT / "css")), name="css")
-app.mount("/js",  StaticFiles(directory=str(FRONT / "js")),  name="js")
+DIST = FRONT / "dist"
+
+app.mount("/assets", StaticFiles(directory=str(DIST / "assets"), check_dir=False), name="assets")
 
 
 @app.get("/uploads/{filename:path}")
@@ -88,11 +91,6 @@ def serve_upload(filename: str):
     raise HTTPException(404, "Imagen no encontrada")
 
 
-@app.get("/", response_class=FileResponse)
-def index():
-    return FileResponse(str(FRONT / "index.html"))
-
-
 # ── Routers ───────────────────────────────────────────────────────────────────
 
 app.include_router(candidatos.router)
@@ -103,6 +101,38 @@ app.include_router(reportes.router)
 app.include_router(campanas.router)
 app.include_router(canasta.router)
 app.include_router(admin.router)
+
+
+# ── SPA (React Router) ────────────────────────────────────────────────────────
+# Registradas DESPUÉS de los routers para que /api/* gane siempre.
+
+def _index_html():
+    index = DIST / "index.html"
+    if not index.exists():
+        return JSONResponse(
+            {"detail": "Frontend no compilado. Ejecuta: cd frontend && pnpm build"},
+            status_code=503,
+        )
+    return FileResponse(str(index))
+
+
+@app.get("/", include_in_schema=False)
+def index():
+    return _index_html()
+
+
+# Rutas de cliente (React Router) devuelven index.html. Los archivos de
+# frontend/public (logo, favicon…) quedan en la raíz del build, fuera de
+# /assets: si la ruta existe como archivo dentro de dist, se sirve tal cual.
+@app.get("/{full_path:path}", include_in_schema=False)
+def spa_fallback(full_path: str):
+    from fastapi import HTTPException
+    if full_path.startswith(("api/", "uploads/", "assets/")):
+        raise HTTPException(404, "No encontrado")
+    archivo = (DIST / full_path).resolve()
+    if full_path and archivo.is_file() and archivo.is_relative_to(DIST.resolve()):
+        return FileResponse(str(archivo))
+    return _index_html()
 
 
 # ── OpenAPI schema con candados en Swagger ────────────────────────────────────

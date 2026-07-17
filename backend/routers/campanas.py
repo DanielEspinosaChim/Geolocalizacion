@@ -277,11 +277,30 @@ def eliminar_plantilla(plantilla_id: str):
         raise HTTPException(500, str(e))
 
 
+async def _subir_foto_visita(foto: Optional[UploadFile], campana_id: str, sufijo: str) -> Optional[str]:
+    """Sube una foto de visita a GCS (o disco local como fallback). Devuelve /uploads/<archivo>."""
+    if not (foto and foto.filename):
+        return None
+    data_bytes = await foto.read()
+    fname      = f"visita_{campana_id[:8]}_{sufijo}_{datetime.now().strftime('%Y%m%d_%H%M%S')}.jpg"
+    try:
+        blob = gcs_client.bucket(GCS_BUCKET).blob(fname)
+        blob.upload_from_string(data_bytes, content_type=foto.content_type or "image/jpeg")
+        print(f"  [Storage] Visita subida a GCS: {fname}")
+    except Exception as e:
+        print(f"  [Storage] Visita upload fallido: {e}")
+        dest = UPLOADS_DIR / fname
+        dest.write_bytes(data_bytes)
+    return f"/uploads/{fname}"
+
+
 @router.post("/api/campanas/{campana_id}/negocios/{negocio_id:path}/visita")
 async def guardar_visita_negocio(
     campana_id:   str,
     negocio_id:   str,
-    foto:         Optional[UploadFile] = File(None),
+    foto:         Optional[UploadFile] = File(None),   # legacy: una sola foto
+    foto_local:   Optional[UploadFile] = File(None),   # React: foto de la fachada
+    foto_negocio: Optional[UploadFile] = File(None),   # React: foto del interior
     datos_json:   str                  = Form("{}"),
     plantilla_id: str                  = Form(""),
     completado:   str                  = Form("true"),
@@ -293,20 +312,9 @@ async def guardar_visita_negocio(
     except Exception:
         datos = {}
 
-    foto_url = None
-    if foto and foto.filename:
-        data_bytes = await foto.read()
-        fname      = f"visita_{campana_id[:8]}_{datetime.now().strftime('%Y%m%d_%H%M%S')}.jpg"
-        try:
-            blob = gcs_client.bucket(GCS_BUCKET).blob(fname)
-            blob.upload_from_string(data_bytes, content_type=foto.content_type or "image/jpeg")
-            foto_url = f"/uploads/{fname}"
-            print(f"  [Storage] Visita subida a GCS: {fname}")
-        except Exception as e:
-            print(f"  [Storage] Visita upload fallido: {e}")
-            dest = UPLOADS_DIR / fname
-            dest.write_bytes(data_bytes)
-            foto_url = f"/uploads/{fname}"
+    foto_url         = await _subir_foto_visita(foto, campana_id, "unica")
+    foto_local_url   = await _subir_foto_visita(foto_local, campana_id, "local")
+    foto_negocio_url = await _subir_foto_visita(foto_negocio, campana_id, "negocio")
 
     safe_id = negocio_id.replace("/", "__")
     upd = {
@@ -317,8 +325,13 @@ async def guardar_visita_negocio(
     }
     if foto_url:
         upd["foto_visita_url"] = foto_url
+    if foto_local_url:
+        upd["foto_local_url"] = foto_local_url
+    if foto_negocio_url:
+        upd["foto_negocio_url"] = foto_negocio_url
     if plantilla_id:
         upd["plantilla_id"] = plantilla_id
     fdb.collection("campanas").document(campana_id) \
        .collection("negocios").document(safe_id).update(upd)
-    return {"ok": True, "foto_url": foto_url}
+    return {"ok": True, "foto_url": foto_url,
+            "foto_local_url": foto_local_url, "foto_negocio_url": foto_negocio_url}

@@ -55,13 +55,15 @@ async def crear_reporte(
             foto_url = f"/uploads/{fname}"
             print(f"  [Storage] Foto guardada local: {fname}")
     try:
-        _, doc_ref = fdb.collection("reportes").add({
+        reporte = {
             "tipo": tipo, "descripcion": descripcion,
             "lat": lat, "lng": lng, "direccion": direccion,
             "foto_url": foto_url, "status": "pendiente",
             "fecha": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
-        })
-        return {"ok": True, "id": doc_ref.id}
+        }
+        _, doc_ref = fdb.collection("reportes").add(reporte)
+        # Devolver el reporte completo: el frontend lo muestra sin refetch
+        return {**reporte, "ok": True, "id": doc_ref.id}
     except Exception as e:
         raise HTTPException(500, str(e))
 
