@@ -4,5 +4,5 @@ pydantic==2.7.1
 firebase-admin==6.5.0
 pandas==2.2.2
 numpy==1.26.4
-google-genai
+google-genai==2.12.1
 openpyxl
