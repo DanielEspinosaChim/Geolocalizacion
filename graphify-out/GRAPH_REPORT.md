@@ -80,7 +80,6 @@
 - [[_COMMUNITY_Community 62|Community 62]]
 - [[_COMMUNITY_Community 63|Community 63]]
 - [[_COMMUNITY_Community 64|Community 64]]
-- [[_COMMUNITY_Community 65|Community 65]]
 - [[_COMMUNITY_Community 66|Community 66]]
 - [[_COMMUNITY_Community 67|Community 67]]
 - [[_COMMUNITY_Community 68|Community 68]]
@@ -91,10 +90,8 @@
 - [[_COMMUNITY_Community 73|Community 73]]
 - [[_COMMUNITY_Community 74|Community 74]]
 - [[_COMMUNITY_Community 75|Community 75]]
-- [[_COMMUNITY_Community 76|Community 76]]
 - [[_COMMUNITY_Community 77|Community 77]]
 - [[_COMMUNITY_Community 78|Community 78]]
-- [[_COMMUNITY_Community 79|Community 79]]
 - [[_COMMUNITY_Community 80|Community 80]]
 - [[_COMMUNITY_Community 81|Community 81]]
 - [[_COMMUNITY_Community 82|Community 82]]
@@ -505,6 +502,10 @@ Nodes (9): places/ChIJd7bnmwhtVo8RlmA-VOCgNtk, lat, lng, name, price, rating, re
 Cohesion: 0.22
 Nodes (9): places/ChIJd9RvxI5tVo8RvAi0gSCy4k4, lat, lng, name, price, rating, reviews, status (+1 more)
 
+### Community 46 - "Community 46"
+Cohesion: 0.11
+Nodes (22): rating, lng, places/ChIJFaet-HduVo8RdQbASfBkqsk, price, places/ChIJGWdyb8NvVo8RSL8XH05W9PU, lat, places/ChIJI9ULeABtVo8RevFE83erdA4, name (+14 more)
+
 ### Community 47 - "Community 47"
 Cohesion: 0.22
 Nodes (9): places/ChIJdVxZLTVtVo8R0f3oiXono1Y, lat, lng, name, price, rating, reviews, status (+1 more)
@@ -689,6 +690,10 @@ Nodes (7): _color, consultar, distancia_m, _encontrar_zona, main (consultar.py),
 Cohesion: 0.38
 Nodes (6): asignar_zona(), crear_grilla_merida(), main(), PASO 2 — Ingeniería de características (features) Convierte los datos de negocio, Crea una cuadrícula que cubre todo Yucatan.     Cada celda es una 'zona' que ana, Asigna cada negocio a su zona calculando el índice directamente     a partir de
 
+### Community 92 - "Community 92"
+Cohesion: 0.24
+Nodes (5): ErrorBoundary, State, rootElement, AppProviders(), router
+
 ### Community 93 - "Community 93"
 Cohesion: 0.53
 Nodes (6): _verify_token, get_usuarios(), require_admin(), require_auth(), _verify_token(), Request
@@ -744,6 +749,14 @@ Nodes (4): 86TH AVENUE BRIDGE|VENTA DE ALMUERZOS SIN NOMBRE, confianza, match, r
 ### Community 106 - "Community 106"
 Cohesion: 0.50
 Nodes (4): BOMSSA CEDIS|BARBACOA TULANCINGO, confianza, match, razon
+
+### Community 105 - "Community 105"
+Cohesion: 0.13
+Nodes (11): _lifespan(), _load_disk_cache(), FastAPI, Carga el slim JSON desde disco (si existe) — instante, sin Firestore., Startup: carga disco primero (instante) y luego Firestore en background., lifespan(), Backend — Mapa de Candidatos Informales + Predicción + Rutas ==================, FastAPI (+3 more)
+
+### Community 106 - "Community 106"
+Cohesion: 0.18
+Nodes (10): useMuestraValidacion(), matchSchema, noMatchSchema, Validacion, COLUMNAS_MATCH, COLUMNAS_NOMATCH, Match, NoMatch (+2 more)
 
 ### Community 107 - "Community 107"
 Cohesion: 0.22

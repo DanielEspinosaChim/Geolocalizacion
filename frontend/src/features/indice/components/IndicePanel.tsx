@@ -1,10 +1,12 @@
 import { BarChart3 } from 'lucide-react';
+import { motion, useReducedMotion } from 'motion/react';
 import type { ReactNode } from 'react';
 import { formatNumero } from '@shared/lib/format';
 import { Card, PageHeader, QueryBoundary, Spinner } from '@shared/ui';
 import { useIndice } from '../api/useIndice';
 import type { Indice } from '../model/indice';
 import { IndiceCalculadora } from './IndiceCalculadora';
+import { CurvaSensibilidad, IndiceDashboard } from './IndiceDashboard';
 import { Paso1Fuentes, Paso2Limpieza, PasoHeader } from './IndicePasos';
 import { Paso3Cruce, Paso4Resultado, Paso5Chapman } from './IndicePasosResultado';
 import { Reveal } from './Reveal';
@@ -30,6 +32,9 @@ export function IndicePanel() {
               Cada sección entra en escena al llegar al viewport (Reveal). */}
           <Reveal>
             <Conclusion indice={data} />
+          </Reveal>
+          <Reveal>
+            <IndiceDashboard indice={data} />
           </Reveal>
           <Reveal>
             <IndiceCalculadora indice={data} />
@@ -195,6 +200,16 @@ function Sensibilidad({ indice }: { indice: Indice }) {
         ) : null}
       </div>
 
+      {/* La misma sensibilidad, en curva: índice % contra α, con el Chapman
+          como referencia punteada — se dibuja al llegar al viewport. */}
+      <div className="rounded-card border border-border bg-bg p-4">
+        <h3 className="mb-1 text-sm font-bold text-fg">Índice según α</h3>
+        <p className="mb-2 text-2xs text-fg-subtle">
+          a menor visibilidad asumida del informal, mayor índice estimado
+        </p>
+        <CurvaSensibilidad indice={indice} />
+      </div>
+
       <div className="grid gap-2">
         {indice.escenarios.map((e) => (
           <Escenario key={e.etiqueta} escenario={e} />
@@ -205,6 +220,8 @@ function Sensibilidad({ indice }: { indice: Indice }) {
 }
 
 function Escenario({ escenario }: { escenario: Indice['escenarios'][number] }) {
+  const sinMovimiento = useReducedMotion();
+  const ancho = `${Math.min(100, escenario.indice_pct * 1.2)}%`;
   return (
     <div className="grid gap-1.5">
       <div className="flex items-baseline justify-between gap-2">
@@ -219,10 +236,16 @@ function Escenario({ escenario }: { escenario: Indice['escenarios'][number] }) {
           </span>
         </span>
       </div>
+      {/* Riel + barra animada (motion): crece de 0 al valor al entrar en
+          vista, igual que el resto de las barras de progreso del sistema
+          (ProgresoHero, AnilloProgreso). */}
       <div className="h-2 overflow-hidden rounded-full bg-border">
-        <div
+        <motion.div
           className="h-full rounded-full bg-primary"
-          style={{ width: `${Math.min(100, escenario.indice_pct * 1.2)}%` }}
+          initial={{ width: sinMovimiento ? ancho : '0%' }}
+          whileInView={{ width: ancho }}
+          viewport={{ once: true, margin: '-40px' }}
+          transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1] }}
         />
       </div>
     </div>

@@ -1409,7 +1409,7 @@
       "source_file": "backend/db/firestore.py",
       "source_location": "L165",
       "id": "db_firestore_list_campanas",
-      "community": 4,
+      "community": 18,
       "norm_label": "list_campanas()"
     },
     {
@@ -1472,7 +1472,7 @@
       "source_file": "backend/db/firestore.py",
       "source_location": "L258",
       "id": "db_firestore_update_negocio_campana",
-      "community": 4,
+      "community": 18,
       "norm_label": "update_negocio_campana()"
     },
     {
@@ -1490,7 +1490,7 @@
       "source_file": "backend/db/firestore.py",
       "source_location": "L276",
       "id": "db_firestore_list_reportes",
-      "community": 4,
+      "community": 94,
       "norm_label": "list_reportes()"
     },
     {
@@ -1499,7 +1499,7 @@
       "source_file": "backend/db/firestore.py",
       "source_location": "L286",
       "id": "db_firestore_create_reporte",
-      "community": 4,
+      "community": 94,
       "norm_label": "create_reporte()"
     },
     {
@@ -1859,7 +1859,7 @@
       "source_file": "backend/routers/campanas.py",
       "source_location": "L130",
       "id": "routers_campanas_detalle_campana",
-      "community": 18,
+      "community": 4,
       "norm_label": "detalle_campana()"
     },
     {
@@ -1895,7 +1895,7 @@
       "source_file": "backend/routers/campanas.py",
       "source_location": "L234",
       "id": "routers_campanas_actualizar_status_campana",
-      "community": 18,
+      "community": 4,
       "norm_label": "actualizar_status_campana()"
     },
     {
@@ -18175,7 +18175,7 @@
       "source_file": "migrate_uploads.py",
       "source_location": "L1",
       "id": "migrate_uploads",
-      "community": 94,
+      "community": 58,
       "norm_label": "migrate_uploads.py"
     },
     {
@@ -18184,7 +18184,7 @@
       "source_file": "migrate_uploads.py",
       "source_location": "L30",
       "id": "migrate_uploads_upload_with_token",
-      "community": 94,
+      "community": 58,
       "norm_label": "upload_with_token()"
     },
     {
@@ -18193,7 +18193,7 @@
       "source_file": "migrate_uploads.py",
       "source_location": "L30",
       "id": "path",
-      "community": 94,
+      "community": 58,
       "norm_label": "path"
     },
     {
@@ -18220,7 +18220,7 @@
       "source_file": "migrate_uploads.py",
       "source_location": "L31",
       "id": "migrate_uploads_rationale_31",
-      "community": 94,
+      "community": 58,
       "norm_label": "sube archivo a gcs con un firebase download token y devuelve la url publica."
     },
     {
