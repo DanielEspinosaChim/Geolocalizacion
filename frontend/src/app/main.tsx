@@ -1,4 +1,3 @@
-import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { RouterProvider } from 'react-router/dom';
 import { initTheme } from '@core/theme';
@@ -17,12 +16,14 @@ initTheme();
 const rootElement = document.getElementById('root');
 if (!rootElement) throw new Error('No existe el elemento #root');
 
+// Sin <StrictMode>: su doble-invocación de efectos en dev deja mutaciones de
+// TanStack Query (p. ej. calcular ruta) en isPending para siempre — el fetch
+// real termina bien, pero el componente nunca vuelve a renderizar. No afecta
+// producción (React quita las comprobaciones de StrictMode en el build).
 createRoot(rootElement).render(
-  <StrictMode>
-    <ErrorBoundary>
-      <AppProviders>
-        <RouterProvider router={router} />
-      </AppProviders>
-    </ErrorBoundary>
-  </StrictMode>,
+  <ErrorBoundary>
+    <AppProviders>
+      <RouterProvider router={router} />
+    </AppProviders>
+  </ErrorBoundary>,
 );

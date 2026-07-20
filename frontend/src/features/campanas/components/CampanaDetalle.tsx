@@ -63,12 +63,28 @@ export function CampanaDetalle({
 
   /** Lleva a la vista de Rutas con los negocios de la campaña ya seleccionados. */
   function verRuta() {
-    const ids = negocios.filter((n) => n.lat != null && n.lng != null).map((n) => n.negocio_id);
-    if (ids.length < MIN_PARADAS_CAMPANA) {
-      toast.error(`Se necesitan al menos ${MIN_PARADAS_CAMPANA} negocios con ubicación para la ruta.`);
+    // Solo los pendientes: ya visitados no tienen nada que hacer en la ruta.
+    const conUbicacion = negocios.filter((n) => !n.completado && n.lat != null && n.lng != null);
+    if (conUbicacion.length < MIN_PARADAS_CAMPANA) {
+      toast.error(
+        `Se necesitan al menos ${MIN_PARADAS_CAMPANA} negocios pendientes con ubicación para la ruta.`,
+      );
       return;
     }
-    void navigate('/rutas', { state: { rutaCampana: ids, campanaId } });
+    const ids = conUbicacion.map((n) => n.negocio_id);
+    // El backend recalcula la ruta contra el caché global de candidatos por
+    // place_id; si el negocio ya no está ahí (o el caché se acaba de reiniciar)
+    // la ruta falla o se cuelga. Mandamos su lat/lng ya conocidos como hint
+    // para que no dependa de ese caché.
+    const negociosHint = conUbicacion.map((n) => ({
+      negocio_id: n.negocio_id,
+      place_id: n.negocio_id,
+      nombre: n.nombre,
+      lat: n.lat as number,
+      lng: n.lng as number,
+      tipos: n.tipos,
+    }));
+    void navigate('/rutas', { state: { rutaCampana: ids, negociosHint, campanaId } });
   }
 
   return (

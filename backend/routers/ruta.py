@@ -23,7 +23,7 @@ def _osrm_route(coords):
            f"?overview=full&geometries=geojson&steps=false")
     try:
         req = urllib.request.Request(url, headers={"User-Agent": "GeoFormal/1.0"})
-        with urllib.request.urlopen(req, timeout=10) as resp:
+        with urllib.request.urlopen(req, timeout=4) as resp:
             return json.loads(resp.read())
     except Exception:
         return None
@@ -45,7 +45,7 @@ def _tsp_nn(pts):
 
 def _build_route(selected):
     pts = [(float(c["lat"]), float(c["lng"]), c)
-           for c in selected if c.get("lat") and c.get("lng")]
+           for c in selected if c.get("lat") is not None and c.get("lng") is not None]
     if len(pts) < 2:
         raise HTTPException(400, "Se necesitan al menos 2 puntos con coordenadas")
     ordered    = _tsp_nn(pts)
@@ -92,9 +92,9 @@ def calcular_ruta(body: dict = Body(...)):
     for pid in place_ids:
         hint = negocios_hint.get(pid)
         cand = cand_map.get(pid)
-        if hint and hint.get("lat") and hint.get("lng"):
+        if hint and hint.get("lat") is not None and hint.get("lng") is not None:
             selected.append(hint)
-        elif cand and cand.get("lat") and cand.get("lng"):
+        elif cand and cand.get("lat") is not None and cand.get("lng") is not None:
             selected.append(cand)
         else:
             descartados.append({"id": pid, "nombre": (hint or {}).get("nombre") or pid})
@@ -109,7 +109,12 @@ def calcular_ruta(body: dict = Body(...)):
 @router.post("/api/ruta-colonia")
 def ruta_colonia(body: dict = Body(...)):
     colonia = (body.get("colonia") or body.get("colonia_id") or "").strip()
-    limite  = min(int(body.get("limite", 20)), 20)
+    # El frontend valida y ofrece hasta 50 (ver HerramientasRuta.tsx) — el tope
+    # de aquí debe coincidir o el límite pedido se recorta en silencio.
+    try:
+        limite = min(int(body.get("limite", 20)), 50)
+    except (TypeError, ValueError):
+        raise HTTPException(400, "limite debe ser un entero")
     if not colonia:
         raise HTTPException(400, "colonia requerido")
     en_zona = [c for c in get_candidatos()

@@ -3,7 +3,7 @@ import { useLocation, useNavigate } from 'react-router';
 import { useCandidatos, type Candidato } from '@features/candidatos';
 import { useCapas } from '@features/colonias-zonas';
 import { MIN_PARADAS_RUTA as MIN_PARADAS } from '../model/ruta';
-import { useCalcularRuta, useCalcularRutaColonia } from './useRuta';
+import { useCalcularRuta, useCalcularRutaColonia, type NegocioHint } from './useRuta';
 import { useSeleccionRuta } from './useSeleccionRuta';
 
 /**
@@ -15,8 +15,11 @@ export function useControladorRuta() {
   // "Ver ruta" en una campaña navega aquí con los negocios (y su id) en el state.
   const location = useLocation();
   const navigate = useNavigate();
-  const state = location.state as { rutaCampana?: string[]; campanaId?: string } | null;
+  const state = location.state as
+    | { rutaCampana?: string[]; negociosHint?: NegocioHint[]; campanaId?: string }
+    | null;
   const rutaCampana = state?.rutaCampana;
+  const negociosHint = state?.negociosHint;
   const campanaOrigen = state?.campanaId ?? null;
 
   const { data: candidatos = [] } = useCandidatos();
@@ -38,9 +41,9 @@ export function useControladorRuta() {
   useEffect(() => {
     if (rutaCampana && rutaCampana.length >= MIN_PARADAS && !yaTrazada.current) {
       yaTrazada.current = true;
-      calcular.mutate(rutaCampana);
+      calcular.mutate({ placeIds: rutaCampana, negociosHint });
     }
-  }, [rutaCampana, calcular]);
+  }, [rutaCampana, negociosHint, calcular]);
 
   function onParadaClick(placeId: string) {
     const candidato = candidatos.find((c) => c.place_id === placeId);

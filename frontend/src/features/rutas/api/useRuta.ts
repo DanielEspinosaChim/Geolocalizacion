@@ -3,10 +3,29 @@ import { http } from '@core/api';
 import { apiClient } from '@shared/api';
 import { rutaSchema } from '../model/ruta';
 
+/** Coordenadas ya conocidas de un negocio, para no depender del caché global. */
+export interface NegocioHint {
+  negocio_id: string;
+  place_id: string;
+  nombre: string;
+  lat: number;
+  lng: number;
+  tipos?: string | null;
+}
+
 export function useCalcularRuta() {
   return useMutation({
-    mutationFn: async (placeIds: string[]) => {
-      const data = await apiClient.post<unknown>('/ruta', { place_ids: placeIds });
+    mutationFn: async ({
+      placeIds,
+      negociosHint,
+    }: {
+      placeIds: string[];
+      negociosHint?: NegocioHint[];
+    }) => {
+      const data = await apiClient.post<unknown>('/ruta', {
+        place_ids: placeIds,
+        ...(negociosHint?.length ? { negocios_hint: negociosHint } : {}),
+      });
       return rutaSchema.parse(data);
     },
     meta: { errorMessage: 'Error calculando la ruta' },

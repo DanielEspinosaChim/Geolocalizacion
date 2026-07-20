@@ -29,7 +29,7 @@ export function useSeleccionRuta(
       return;
     }
     onCalcular?.();
-    calcular.mutate([...seleccion]);
+    calcular.mutate({ placeIds: [...seleccion] });
   }
 
   return { seleccion, toggle, calcularManual, limpiar: () => setSeleccion(new Set()) };

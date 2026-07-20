@@ -60,6 +60,9 @@ async def _auth_barrier(request: Request, call_next):
     try:
         return await call_next(request)
     except Exception:
+        import traceback
+        print(f"  [500] {request.method} {request.url.path}")
+        traceback.print_exc()
         return JSONResponse({"detail": "Error interno del servidor"}, status_code=500)
 
 

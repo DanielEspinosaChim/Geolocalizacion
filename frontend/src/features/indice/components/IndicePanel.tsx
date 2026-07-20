@@ -77,10 +77,11 @@ function Encabezado({ indice }: { indice: Indice }) {
 }
 
 /**
- * Hero de conclusión: marino de marca fijo en ambos temas (tokens --appbar,
- * como la barra superior) con el rango estimado como cifra protagonista y los
- * dos métodos como paneles translúcidos. La retícula de puntos es el mismo
- * guiño a "plano de mapa" del login.
+ * Hero de conclusión: misma superficie que el resto de tarjetas del panel
+ * (adapta a claro/oscuro, en vez del marino fijo que antes desentonaba en
+ * modo claro) con el rango estimado como cifra protagonista y los dos
+ * métodos como tarjetas anidadas. La retícula de puntos es el mismo guiño a
+ * "plano de mapa" del login (frontend/src/features/auth/routes/LoginPage.tsx).
  */
 function Conclusion({ indice }: { indice: Indice }) {
   const limiteSuperior = indice.escenarios.find((e) => e.alpha === 0.4);
@@ -88,14 +89,14 @@ function Conclusion({ indice }: { indice: Indice }) {
   const alto = limiteSuperior?.indice_pct;
 
   return (
-    <Card className="relative overflow-hidden border-transparent bg-appbar bg-gradient-to-br from-appbar-strong to-appbar text-appbar-fg shadow-overlay">
+    <Card raised className="relative overflow-hidden text-fg shadow-overlay">
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-[radial-gradient(hsl(0_0%_100%/0.07)_1px,transparent_1px)] [background-size:22px_22px]"
+        className="pointer-events-none absolute inset-0 bg-[radial-gradient(hsl(var(--fg)/0.05)_1px,transparent_1px)] [background-size:22px_22px]"
       />
       <div className="relative grid gap-6 p-6 md:p-8">
         <div className="grid gap-1">
-          <span className="text-xs font-bold uppercase tracking-widest text-appbar-fg/60">
+          <span className="text-xs font-bold uppercase tracking-widest text-secondary">
             Conclusión
           </span>
           <h2 className="font-display text-xl font-extrabold">
@@ -104,10 +105,10 @@ function Conclusion({ indice }: { indice: Indice }) {
         </div>
 
         <div className="flex flex-wrap items-baseline gap-x-3 gap-y-2">
-          <span className="font-display text-6xl font-extrabold leading-none tracking-tight tabular-nums">
+          <span className="font-display text-6xl font-extrabold leading-none tracking-tight tabular-nums text-secondary">
             {bajo}%{alto != null ? ` – ${alto}%` : ''}
           </span>
-          <span className="max-w-xs text-sm leading-snug text-appbar-fg/70">
+          <span className="max-w-xs text-sm leading-snug text-fg-muted">
             de los establecimientos operarían fuera del registro formal
           </span>
         </div>
@@ -130,17 +131,17 @@ function Conclusion({ indice }: { indice: Indice }) {
         </div>
 
         {indice.referencia_inegi ? (
-          <div className="grid gap-1.5 rounded-card border border-appbar-fg/15 bg-appbar-fg/10 p-5">
+          <div className="grid gap-1.5 rounded-card border border-border bg-surface p-5">
             <div className="flex items-center gap-2 text-xs2 font-bold uppercase tracking-widest">
               <BarChart3 className="h-4 w-4" aria-hidden="true" /> Validación externa · INEGI 2023
             </div>
-            <p className="text-sm leading-relaxed text-appbar-fg/90">
+            <p className="text-sm leading-relaxed text-fg">
               {indice.referencia_inegi}
               {alto != null
                 ? ` Nuestro rango estimado de ${bajo}%–${alto}% es coherente con esa referencia nacional, confirmando que la metodología produce resultados realistas.`
                 : null}
             </p>
-            <p className="text-xs leading-relaxed text-appbar-fg/60">
+            <p className="text-xs leading-relaxed text-fg-subtle">
               Nota: el INEGI mide informalidad laboral (trabajadores). Esta medición es de
               establecimientos. La coherencia entre ambas valida el método, no implica que sean
               equivalentes.
@@ -162,12 +163,12 @@ function ConclusionTile({
   nota: string;
 }) {
   return (
-    <div className="grid gap-2 rounded-card border border-appbar-fg/15 bg-appbar-fg/10 p-6 text-center">
-      <span className="text-xs2 font-bold uppercase tracking-wide text-appbar-fg/70">
+    <div className="grid gap-2 rounded-card border border-border bg-surface p-6 text-center">
+      <span className="text-xs2 font-bold uppercase tracking-wide text-fg-muted">
         {etiqueta}
       </span>
-      <span className="font-display text-4xl font-extrabold tabular-nums">{valor}</span>
-      <span className="text-xs text-appbar-fg/60">{nota}</span>
+      <span className="font-display text-4xl font-extrabold tabular-nums text-secondary">{valor}</span>
+      <span className="text-xs text-fg-subtle">{nota}</span>
     </div>
   );
 }

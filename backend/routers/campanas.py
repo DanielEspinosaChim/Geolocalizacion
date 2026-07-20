@@ -3,11 +3,10 @@ from datetime import datetime
 from typing import Optional
 
 from fastapi import APIRouter, HTTPException, Body, Form, UploadFile, File
-from firebase_admin import auth as fb_auth
 
 from backend.core.cache import get_candidatos
 from backend.core.config import UPLOADS_DIR, GCS_BUCKET
-from backend.core.firebase import fdb, gcs_client, firebase_ok
+from backend.core.firebase import fdb, gcs_client
 
 router = APIRouter()
 
@@ -106,6 +105,8 @@ def agregar_negocios_campana(campana_id: str, body: dict = Body(...)):
     if fdb is None:
         raise HTTPException(503, "Firestore no disponible")
     negocio_ids = body.get("negocio_ids", [])
+    if not isinstance(negocio_ids, list) or not all(isinstance(n, str) for n in negocio_ids):
+        raise HTTPException(400, "negocio_ids debe ser una lista de strings")
     cand_map    = {c["place_id"]: c for c in get_candidatos() if c.get("place_id")}
     try:
         col              = fdb.collection("campanas").document(campana_id).collection("negocios")
@@ -116,7 +117,12 @@ def agregar_negocios_campana(campana_id: str, body: dict = Body(...)):
             if ref.get().exists:
                 duplicados += 1
                 continue
-            cand = cand_map.get(nid, {})
+            cand = cand_map.get(nid)
+            if cand is None:
+                # Caché frío o candidato aún no indexado por place_id: no guardar
+                # lat/lng en None silenciosamente, ir directo a Firestore.
+                cand_doc = fdb.collection("candidatos").document(safe_id).get()
+                cand = cand_doc.to_dict() if cand_doc.exists else {}
             ref.set({
                 "negocio_id":  nid,
                 "completado":  False,
@@ -149,11 +155,15 @@ def actualizar_negocio_campana(campana_id: str, negocio_id: str, body: dict = Bo
         if body.get("_quitar"):
             ref.delete()
             return {"ok": True}
+        if not ref.get().exists:
+            raise HTTPException(404, "Negocio no encontrado en la campaña")
         # Normalizar completado a bool (el frontend a veces envía 1/0)
         if "completado" in body:
             body["completado"] = bool(body["completado"])
         ref.update(body)
         return {"ok": True}
+    except HTTPException:
+        raise
     except Exception as e:
         raise HTTPException(500, str(e))
 
@@ -163,32 +173,13 @@ def actualizar_status_campana(campana_id: str, body: dict = Body(...)):
     if fdb is None:
         raise HTTPException(503, "Firestore no disponible")
     try:
-        fdb.collection("campanas").document(campana_id).update({"status": body.get("status")})
+        ref = fdb.collection("campanas").document(campana_id)
+        if not ref.get().exists:
+            raise HTTPException(404, "Campaña no encontrada")
+        ref.update({"status": body.get("status")})
         return {"ok": True}
-    except Exception as e:
-        raise HTTPException(500, str(e))
-
-
-@router.patch("/api/campanas/{campana_id}/asignar")
-def asignar_campana(campana_id: str, body: dict = Body(...)):
-    """Asigna (o desasigna) un técnico a una campaña."""
-    if fdb is None:
-        raise HTTPException(503, "Firestore no disponible")
-    try:
-        uid         = body.get("asignado_a")  # None o uid del técnico
-        update_data: dict = {"asignado_a": uid}
-        # Intentar obtener nombre del técnico desde Firebase Auth
-        if uid and firebase_ok:
-            try:
-                u = fb_auth.get_user(uid)
-                update_data["asignado_nombre"] = u.display_name or u.email or uid
-            except Exception:
-                update_data["asignado_nombre"] = uid
-        else:
-            update_data["asignado_nombre"] = None
-        fdb.collection("campanas").document(campana_id).update(update_data)
-        return {"ok": True, "asignado_a": uid,
-                "asignado_nombre": update_data.get("asignado_nombre")}
+    except HTTPException:
+        raise
     except Exception as e:
         raise HTTPException(500, str(e))
 
@@ -254,9 +245,14 @@ def actualizar_plantilla(plantilla_id: str, body: dict = Body(...)):
     if fdb is None:
         raise HTTPException(503, "Firestore no disponible")
     try:
+        ref = fdb.collection("plantillas_visita").document(plantilla_id)
+        if not ref.get().exists:
+            raise HTTPException(404, "Plantilla no encontrada")
         upd = {k: body[k] for k in ("nombre", "descripcion", "campos") if k in body}
-        fdb.collection("plantillas_visita").document(plantilla_id).update(upd)
+        ref.update(upd)
         return {"ok": True}
+    except HTTPException:
+        raise
     except Exception as e:
         raise HTTPException(500, str(e))
 

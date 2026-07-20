@@ -73,8 +73,13 @@ def actualizar_reporte(reporte_id: str, body: dict = Body(...)):
     if fdb is None:
         raise HTTPException(503, "Firestore no disponible")
     try:
-        fdb.collection("reportes").document(reporte_id).update(body)
+        ref = fdb.collection("reportes").document(reporte_id)
+        if not ref.get().exists:
+            raise HTTPException(404, "Reporte no encontrado")
+        ref.update(body)
         return {"ok": True}
+    except HTTPException:
+        raise
     except Exception as e:
         raise HTTPException(500, str(e))
 

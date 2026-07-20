@@ -23,6 +23,11 @@ export function ReportesPage() {
   const [creado, setCreado] = useState<Reporte | null>(null);
   const [foco, setFoco] = useState<Reporte | null>(null);
   const capas = useCapas();
+  // El panel de "recién creado" debe reflejar cambios de status (En proceso /
+  // Resolver) hechos ahí mismo: sin esto se quedaba pegado en "Pendiente"
+  // aunque la actualización ya hubiera funcionado (se veía bien en Historial,
+  // que sí lee datos frescos, pero no aquí).
+  const creadoActual = creado ? (reportes.find((r) => r.id === creado.id) ?? creado) : null;
 
   async function onPick(lat: number, lng: number) {
     setModoMapa(false);
@@ -45,10 +50,10 @@ export function ReportesPage() {
         />
       </PanelSection>
 
-      {creado ? (
+      {creadoActual ? (
         <PanelSection title="Reporte enviado">
           <div className="-mx-3">
-            <ReporteItem reporte={creado} onIr={setFoco} />
+            <ReporteItem reporte={creadoActual} onIr={setFoco} />
           </div>
         </PanelSection>
       ) : null}

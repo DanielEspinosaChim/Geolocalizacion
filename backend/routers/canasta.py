@@ -119,6 +119,9 @@ def update_precio(year: str, product_id: str, body: dict = Body(
     if month not in MONTHS:
         raise HTTPException(400, f"Mes inválido: {month}")
     try:
+        ref = _col(year).document(product_id)
+        if not ref.get().exists:
+            raise HTTPException(404, "Producto no encontrado")
         price_val = float(price) if price not in (None, "", "-") else None
         update_data = {
             f"prices.{month}": price_val,
@@ -131,8 +134,12 @@ def update_precio(year: str, product_id: str, body: dict = Body(
         if "fecha_compra" in body:
             fecha = body["fecha_compra"]
             update_data[f"fechas_compra.{month}"] = fecha if fecha else None
-        _col(year).document(product_id).update(update_data)
+        ref.update(update_data)
         return {"ok": True}
+    except HTTPException:
+        raise
+    except (TypeError, ValueError):
+        raise HTTPException(400, f"Precio inválido: {price!r}")
     except Exception as e:
         raise HTTPException(500, str(e))
 
@@ -193,8 +200,13 @@ def delete_product(year: str, product_id: str):
     if fdb is None:
         raise HTTPException(503, "Firestore no disponible")
     try:
-        _col(year).document(product_id).update({"active": False})
+        ref = _col(year).document(product_id)
+        if not ref.get().exists:
+            raise HTTPException(404, "Producto no encontrado")
+        ref.update({"active": False})
         return {"ok": True}
+    except HTTPException:
+        raise
     except Exception as e:
         raise HTTPException(500, str(e))
 
