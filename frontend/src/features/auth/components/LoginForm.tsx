@@ -3,19 +3,8 @@ import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useNavigate } from 'react-router';
 import { Alert, Button, PasswordField, TextField } from '@shared/ui';
-import { signInWithEmail, signInWithGoogle } from '../api/sign-in';
+import { signInWithEmail } from '../api/sign-in';
 import { loginSchema, type LoginInput } from '../model/login';
-import { GoogleIcon } from './GoogleIcon';
-
-function Divider() {
-  return (
-    <div className="flex items-center gap-3" aria-hidden="true">
-      <div className="h-px flex-1 bg-border" />
-      <span className="text-xs font-semibold text-fg-subtle">o</span>
-      <div className="h-px flex-1 bg-border" />
-    </div>
-  );
-}
 
 export function LoginForm() {
   const navigate = useNavigate();
@@ -60,17 +49,6 @@ export function LoginForm() {
       />
       <Button type="submit" full disabled={isSubmitting}>
         {isSubmitting ? 'Entrando…' : 'Iniciar sesión'}
-      </Button>
-      <Divider />
-      <Button
-        type="button"
-        variant="secondary"
-        full
-        disabled={isSubmitting}
-        onClick={() => void run(signInWithGoogle)}
-      >
-        <GoogleIcon />
-        Continuar con Google
       </Button>
     </form>
   );

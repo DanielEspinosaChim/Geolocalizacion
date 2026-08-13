@@ -5,7 +5,6 @@ import { LoginForm } from './LoginForm';
 
 vi.mock('../api/sign-in', () => ({
   signInWithEmail: vi.fn().mockResolvedValue(undefined),
-  signInWithGoogle: vi.fn().mockResolvedValue(undefined),
 }));
 
 const { signInWithEmail } = vi.mocked(await import('../api/sign-in'));
