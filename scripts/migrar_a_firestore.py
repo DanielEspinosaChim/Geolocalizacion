@@ -72,6 +72,7 @@ def transform_candidato(d):
     d["lat"] = float(d["lat"]) if d["lat"] else None
     d["lng"] = float(d["lng"]) if d["lng"] else None
     d["colonia_id"] = int(d["colonia_id"]) if d.get("colonia_id") else None
+    d["fuente"] = "gmaps"  # marcar origen para proteger datos de campo
     # doc_id no puede tener "/" — usamos el place_id encodeado
     d["_doc_id"] = d["place_id"].replace("/", "__")
     return d

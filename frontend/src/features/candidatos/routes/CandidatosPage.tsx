@@ -15,7 +15,13 @@ export function CandidatosPage() {
   const estado = useCargaProgresiva();
   const [filtros, setFiltros] = useState<Filtros>(SIN_FILTROS);
   const capas = useCapas();
-  const [seleccionado, setSeleccionado] = useState<Candidato | null>(null);
+  const [seleccionadoId, setSeleccionadoId] = useState<string | null>(null);
+  // Siempre leer el candidato del cache para que el badge y tipo se actualicen
+  // después de guardar, sin necesidad de cerrar el popup.
+  const seleccionado = useMemo(
+    () => candidatos.find((c) => c.place_id === seleccionadoId) ?? null,
+    [candidatos, seleccionadoId],
+  );
   // Mientras se busca, el cajón inferior se oculta para no competir con el
   // panel de sugerencias del buscador.
   const [buscando, setBuscando] = useState(false);
@@ -28,13 +34,15 @@ export function CandidatosPage() {
     setFiltros((f) => ({ ...f, colonia: match?.id ?? nombreUpper }));
   }
 
+  const onSelect = (c: Candidato | null) => setSeleccionadoId(c?.place_id ?? null);
+
   const panelProps = {
     filtros,
     onFiltros: setFiltros,
     filtrados,
     isPending,
-    seleccionadoId: seleccionado?.place_id ?? null,
-    onSelect: setSeleccionado,
+    seleccionadoId: seleccionadoId,
+    onSelect,
   };
 
   return (
@@ -52,7 +60,7 @@ export function CandidatosPage() {
         coloniaSeleccionada={filtros.colonia}
         onColoniaPoligono={onColoniaPoligono}
         seleccionado={seleccionado}
-        onSelect={setSeleccionado}
+        onSelect={onSelect}
         busqueda={filtros.q}
         onBusqueda={(q) => setFiltros((f) => ({ ...f, q }))}
         buscando={buscando}

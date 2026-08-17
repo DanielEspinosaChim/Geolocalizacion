@@ -14,24 +14,30 @@ db = firestore.client()
 conn = sqlite3.connect("data/procesado/negocios.db")
 conn.row_factory = sqlite3.Row
 
-# ── 0. LIMPIAR CANDIDATOS VIEJOS EN FIRESTORE ──────────────────────────────
-print("Limpiando candidatos viejos de Firestore...")
+# ── 0. LIMPIAR CANDIDATOS DE GMAPS (protege los de fuente=campo) ───────────
+# Solo se borran los docs de Google Maps (fuente="gmaps" o sin fuente).
+# Los registros subidos por técnicos en campo (fuente="campo") se preservan.
+print("Limpiando candidatos de GMaps en Firestore (preservando fuente=campo)...")
 old_docs = list(db.collection("candidatos").stream())
-if old_docs:
+gmaps_docs = [d for d in old_docs if d.to_dict().get("fuente", "gmaps") != "campo"]
+campo_count = len(old_docs) - len(gmaps_docs)
+if campo_count:
+    print(f"  Preservando {campo_count} registros de campo (fuente=campo)")
+if gmaps_docs:
     batch_del = db.batch()
     count_del = 0
-    for doc in old_docs:
+    for doc in gmaps_docs:
         batch_del.delete(doc.reference)
         count_del += 1
         if count_del % 400 == 0:
             batch_del.commit()
-            print(f"  {count_del}/{len(old_docs)} eliminados...")
+            print(f"  {count_del}/{len(gmaps_docs)} eliminados...")
             batch_del = db.batch()
     if count_del % 400 != 0:
         batch_del.commit()
-    print(f"  {len(old_docs)} candidatos viejos eliminados")
+    print(f"  {len(gmaps_docs)} candidatos de GMaps eliminados")
 else:
-    print("  No habia candidatos previos")
+    print("  No habia candidatos de GMaps previos")
 
 # ── 1. CANDIDATOS ────────────────────────────────────────────────────────────
 print("\nMigrando candidatos nuevos...")
@@ -52,6 +58,7 @@ for r in rows:
     raw_id = d.get("place_id", "")
     doc_id = raw_id.replace("/", "__")
     d["place_id"] = raw_id  # guardar original en el campo
+    d["fuente"] = "gmaps"   # marcar origen para proteger datos de campo
     ref = db.collection("candidatos").document(doc_id)
     batch.set(ref, d)
     count += 1

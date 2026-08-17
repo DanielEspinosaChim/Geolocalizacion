@@ -62,6 +62,13 @@ export const router = createBrowserRouter([
         lazy: async () => ({ Component: (await import('@features/canasta')).CanastaPage }),
       },
       {
+        path: 'establecimientos-informales',
+        lazy: async () => ({
+          Component: (await import('@features/establecimientos-informales'))
+            .EstablecimientosInformalesPage,
+        }),
+      },
+      {
         path: 'admin',
         loader: requireRole('admin'), // ◀── solo admin (el backend re-valida igual)
         lazy: async () => ({ Component: (await import('@features/admin')).AdminPage }),

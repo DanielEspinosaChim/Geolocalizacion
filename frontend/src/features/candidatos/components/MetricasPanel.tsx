@@ -31,6 +31,7 @@ export function MetricasPanel({ metricas: m }: { metricas: Metricas }) {
       <Stat label="Formales" value={formatNumero(m.formales)} />
       <Stat label="En proceso" value={formatNumero(m.enProceso)} />
       <Stat label="Informales" value={formatNumero(m.informales)} />
+      <Stat label="Cerrados" value={formatNumero(m.cerrados)} />
     </div>
   );
 }

@@ -1,0 +1,5 @@
+{
+  "_comment": "Valores precomputados costosos. Regenerar con calculo_final.py si cambian los datos fuente.",
+  "gm_osm_overlap": 402,
+  "n_canaco_deduped": 11968
+}

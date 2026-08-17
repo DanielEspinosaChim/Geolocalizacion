@@ -257,3 +257,52 @@ input[type='search']::-webkit-search-decoration {
   -webkit-appearance: none;
   appearance: none;
 }
+
+@media print {
+  /* ocultar chrome de la app */
+  nav,
+  [data-testid="app-header"],
+  button,
+  .no-print {
+    display: none !important;
+  }
+
+  /* selects como texto plano */
+  select {
+    -webkit-appearance: none;
+    appearance: none;
+    border: none !important;
+    background: transparent !important;
+    padding: 0 !important;
+    font-size: inherit;
+    color: inherit;
+  }
+
+  /* tabla limpia */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 11px;
+  }
+  th, td {
+    border: 1px solid #ccc;
+    padding: 4px 6px;
+    text-align: left;
+  }
+  th {
+    background: #1c3557 !important;
+    color: #fff !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  /* evitar corte de filas entre páginas */
+  tr {
+    break-inside: avoid;
+  }
+
+  /* ocultar fotos (pesan y no sirven en papel) */
+  img {
+    display: none !important;
+  }
+}

@@ -16,6 +16,7 @@ const NAV_ITEMS: NavItem[] = [
   { to: '/rutas', label: 'Ruta', roles: ['admin', 'tecnico'] },
   { to: '/reportes', label: 'Reportes', roles: ['admin', 'tecnico'] },
   { to: '/campanas', label: 'Campañas', roles: ['admin', 'tecnico'] },
+  { to: '/establecimientos-informales', label: 'Establecimientos', roles: ['admin', 'tecnico'] },
   { to: '/validacion', label: 'Validación', roles: ['admin'] },
   { to: '/indice', label: 'Índice', roles: ['admin'] },
   { to: '/canasta', label: 'Canasta', roles: ['admin'] },

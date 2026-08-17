@@ -19,7 +19,11 @@ export function useCargaProgresiva(): CacheStatus | undefined {
       const data = await apiClient.get<unknown>('/cache-status', { signal });
       return cacheStatusSchema.parse(data);
     },
-    refetchInterval: (query) => (query.state.data?.ready ? false : 1500),
+    // Seguir poliando mientras ready=true pero count=0 (disco cargado, Firestore pendiente)
+    refetchInterval: (query) => {
+      const d = query.state.data;
+      return d?.ready && (d.count ?? 0) > 0 ? false : 1500;
+    },
     refetchOnWindowFocus: false,
   });
 
@@ -30,7 +34,7 @@ export function useCargaProgresiva(): CacheStatus | undefined {
     const debeRefrescar = status.ready
       ? status.count !== enCache
       : status.count >= enCache + 200;
-    if (status.ready) readyHandled.current = true;
+    if (status.ready && status.count > 0) readyHandled.current = true;
     if (debeRefrescar && status.count > 0) {
       void queryClient.invalidateQueries({ queryKey: candidatosKeys.all });
     }

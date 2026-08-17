@@ -127,9 +127,12 @@ export function recalcularIndice(
   indice: Indice,
   formales: number,
   enProceso: number,
+  campoInformales: number = 0,
 ): IndiceRecalculado {
   const ninfObsBase = indice.datos_entrada.n_inf_observados;
-  const ninfObs = Math.max(0, ninfObsBase - formales - enProceso);
+  // campoInformales: nuevos informales encontrados en campo que GMaps no capturó.
+  // cerrados: excluidos — no son parte del universo activo.
+  const ninfObs = Math.max(0, ninfObsBase + campoInformales - formales - enProceso);
   const baseCentral = indice.escenarios.find((e) => e.alpha === 0.65)?.indice_pct ?? 0;
   const baseSuperior = indice.escenarios.find((e) => e.alpha === 0.4)?.indice_pct ?? 0;
 

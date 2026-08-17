@@ -20,4 +20,4 @@ GCS_BUCKET  = "canaco-info-reportes"
 
 # ── Cache candidatos ──────────────────────────────────────────────────────────
 SLIM_FIELDS = ("place_id", "nombre", "lat", "lng", "tipos", "tipo",
-               "colonia_nombre", "colonia_denue")
+               "colonia_nombre", "colonia_denue", "fuente", "status")

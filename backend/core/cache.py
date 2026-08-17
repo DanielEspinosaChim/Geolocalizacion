@@ -6,6 +6,13 @@ import threading
 from backend.core.config import SLIM_FIELDS, DISK_CACHE
 from backend.core.firebase import fdb
 
+def _normalizar(doc: dict) -> dict:
+    """Garantiza que todos los candidatos tengan fuente explícita."""
+    if "fuente" not in doc:
+        doc["fuente"] = "gmaps"
+    return doc
+
+
 # ── Estado del cache ──────────────────────────────────────────────────────────
 _cands_cache:    list  = []
 _cands_ts:       float = 0.0
@@ -24,8 +31,13 @@ _slim_json_lock        = threading.Lock()
 def rebuild_slim_json(docs: list):
     """Proyecta campos slim, serializa a JSON y precomprime con gzip."""
     global _slim_json, _slim_json_gz
-    result     = [{f: c[f] for f in SLIM_FIELDS if f in c}
-                  for c in docs if c.get("es_informal")]
+    def _slim(c):
+        d = {f: c[f] for f in SLIM_FIELDS if f in c}
+        # Campo docs no tienen place_id — usar el id de Firestore como clave.
+        if not d.get("place_id"):
+            d["place_id"] = c.get("id", "")
+        return d
+    result     = [_slim(c) for c in docs if c.get("es_informal") or c.get("fuente") == "campo"]
     raw        = json.dumps(result, ensure_ascii=False).encode("utf-8")
     compressed = gzip.compress(raw, compresslevel=6)
     with _slim_json_lock:
@@ -33,7 +45,7 @@ def rebuild_slim_json(docs: list):
         _slim_json_gz = compressed
 
 
-def _save_disk_cache():
+def save_disk_cache():
     """Persiste el slim JSON a disco para warm-start en el próximo arranque."""
     try:
         with _slim_json_lock:
@@ -95,7 +107,7 @@ def load_cache_background():
                     if not batch_docs:
                         break
                     last_doc = batch_docs[-1]
-                    snap     = [doc.to_dict() for doc in all_docs]
+                    snap     = [_normalizar({**doc.to_dict(), "id": doc.id}) for doc in all_docs]
                     with _cache_lock:
                         _cands_cache = snap
                     if not silent:
@@ -104,7 +116,7 @@ def load_cache_background():
                     print(f"  [Cache] Lote {batch_num}: {len(batch_docs)} docs "
                           f"(total: {len(all_docs)})")
                 # Éxito
-                snap = [doc.to_dict() for doc in all_docs]
+                snap = [_normalizar({**doc.to_dict(), "id": doc.id}) for doc in all_docs]
                 with _cache_lock:
                     _cands_cache = snap
                     _cands_ts    = time.time()
@@ -112,7 +124,7 @@ def load_cache_background():
                 _cache_progress = "ready"
                 print(f"  [Cache] {'Refresh' if silent else 'OK'} "
                       f"{len(_cands_cache)} candidatos en {round(time.time()-t0, 1)}s")
-                _save_disk_cache()
+                save_disk_cache()
                 return
             except Exception as e:
                 print(f"  [Cache] Intento {attempt+1}/{max_retries} "

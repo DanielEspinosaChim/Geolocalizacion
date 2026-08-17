@@ -31,6 +31,7 @@ export interface Metricas {
   formales: number;
   enProceso: number;
   informales: number;
+  cerrados: number;
   pctInformales: number;
   topGiros: [string, number][];
 }
@@ -40,7 +41,8 @@ export function calcularMetricas(data: Candidato[]): Metricas {
   const total = data.length;
   const formales = data.filter((c) => tipoDe(c) === 'formal').length;
   const enProceso = data.filter((c) => tipoDe(c) === 'en_proceso').length;
-  const informales = total - formales - enProceso;
+  const cerrados = data.filter((c) => tipoDe(c) === 'cerrado').length;
+  const informales = total - formales - enProceso - cerrados;
   const pctInformales = total > 0 ? Math.round((informales / total) * 1000) / 10 : 0;
 
   // Se agrupa por la etiqueta ya traducida, no por la clave: `gym` y
@@ -57,5 +59,5 @@ export function calcularMetricas(data: Candidato[]): Metricas {
   }
   const topGiros = [...conteo.entries()].sort((a, b) => b[1] - a[1]).slice(0, 8);
 
-  return { total, formales, enProceso, informales, pctInformales, topGiros };
+  return { total, formales, enProceso, informales, cerrados, pctInformales, topGiros };
 }

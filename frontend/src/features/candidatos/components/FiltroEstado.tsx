@@ -15,7 +15,7 @@ interface FiltroEstadoProps {
  */
 export function FiltroEstado({ valor, onChange }: FiltroEstadoProps) {
   return (
-    <div className="grid grid-cols-3 gap-2" role="group" aria-label="Filtrar por formalización">
+    <div className="grid grid-cols-2 gap-2" role="group" aria-label="Filtrar por formalización">
       {TIPOS.map((t) => {
         const activo = valor === t;
         return (

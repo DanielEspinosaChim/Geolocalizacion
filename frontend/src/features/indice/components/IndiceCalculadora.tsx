@@ -3,6 +3,7 @@ import { useMemo } from 'react';
 import { formatNumero } from '@shared/lib/format';
 import { Card } from '@shared/ui';
 import { tipoDe, useCandidatos } from '@features/candidatos';
+import { useConteosCampo } from '@features/establecimientos-informales';
 import { recalcularIndice, type EscenarioVivo, type Indice } from '../model/indice';
 
 /**
@@ -17,8 +18,9 @@ import { recalcularIndice, type EscenarioVivo, type Indice } from '../model/indi
  */
 export function IndiceCalculadora({ indice }: { indice: Indice }) {
   const { data: candidatos = [] } = useCandidatos();
+  const { data: campo } = useConteosCampo();
 
-  const { formales, enProceso } = useMemo(() => {
+  const { formales, enProceso, campoInformales } = useMemo(() => {
     let formales = 0;
     let enProceso = 0;
     for (const c of candidatos) {
@@ -26,12 +28,17 @@ export function IndiceCalculadora({ indice }: { indice: Indice }) {
       if (t === 'formal') formales++;
       else if (t === 'en_proceso') enProceso++;
     }
-    return { formales, enProceso };
-  }, [candidatos]);
+    // Registros de campo: informales SUMAN a la base, formales/en_proceso RESTAN.
+    // cerrado se excluye de todo — no son parte del universo activo.
+    const campoInformales = campo?.informal ?? 0;
+    formales += campo?.formal ?? 0;
+    enProceso += campo?.en_proceso ?? 0;
+    return { formales, enProceso, campoInformales };
+  }, [candidatos, campo]);
 
   const r = useMemo(
-    () => recalcularIndice(indice, formales, enProceso),
-    [indice, formales, enProceso],
+    () => recalcularIndice(indice, formales, enProceso, campoInformales),
+    [indice, formales, enProceso, campoInformales],
   );
 
   return (
@@ -48,9 +55,9 @@ export function IndiceCalculadora({ indice }: { indice: Indice }) {
       </header>
 
       <div className="grid gap-3 sm:grid-cols-3">
-        <Conteo label="Informales obs." valor={r.ninfObs} nota="Firestore" />
-        <Conteo label="Confirmados formales" valor={formales} nota="validados campo" />
-        <Conteo label="En proceso" valor={enProceso} nota="pendientes" />
+        <Conteo label="Informales obs." valor={r.ninfObs} nota="ajustado" />
+        <Conteo label="Confirmados formales" valor={formales} nota="GMaps + campo" />
+        <Conteo label="En proceso" valor={enProceso} nota="GMaps + campo" />
       </div>
 
       <div className="grid gap-2.5">

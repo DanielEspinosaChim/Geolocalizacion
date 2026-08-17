@@ -18,7 +18,7 @@ from firebase_admin import auth as fb_auth
 from backend.core import cache
 from backend.core.config import FRONT, UPLOADS_DIR, GCS_BUCKET
 from backend.core.firebase import firebase_ok, gcs_client
-from backend.routers import admin, campanas, candidatos, canasta, geo, metricas, reportes, ruta
+from backend.routers import admin, campanas, candidatos, canasta, establecimientos_informales, geo, metricas, reportes, ruta
 
 
 # ── Lifespan: warm-start desde disco y carga Firestore en background ──────────
@@ -103,6 +103,8 @@ app.include_router(ruta.router)
 app.include_router(reportes.router)
 app.include_router(campanas.router)
 app.include_router(canasta.router)
+
+app.include_router(establecimientos_informales.router)
 app.include_router(admin.router)
 
 
