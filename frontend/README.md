@@ -1,64 +1,100 @@
-# GeoFormal — frontend nuevo (React 19 + Screaming Architecture)
+# GeoFormal — frontend
 
-Frontend de GeoFormal. El corte del legacy ya está aplicado: el backend sirve `frontend/dist`
-(build de Vite) con mount `/assets` + SPA fallback, y `frontend/legacy/` fue eliminada.
-El `Dockerfile` es multi-stage (etapa `node` construye el frontend). Falta desplegar y validar
-en producción — ver `docs/CUTOVER.md`.
+SPA en React para el sistema de geolocalización de formalización empresarial de
+CANACO SERVYTUR Mérida: mapa de candidatos a informalidad, rutas de visita
+optimizadas, campañas de campo, índice de informalidad, canasta básica y
+administración de usuarios.
+
+> El backend (FastAPI) vive en su propio repositorio: **[backend-canaco](#)**.
+> En producción, este frontend se compila (`pnpm build`) y el backend lo sirve
+> como estático — no hay servidor Node en producción.
 
 ## Stack
 
-React 19 · TypeScript estricto · Vite 6 · React Router v7 (loaders como guardias) ·
-TanStack Query v5 · Axios centralizado (`@core/api`) · Tailwind v3 con design tokens · pnpm.
+React 19 · TypeScript estricto · Vite 6 · React Router v7 (loaders como guardias
+de ruta) · TanStack Query v5 · Axios centralizado · Tailwind v3 con design tokens ·
+Firebase Auth · Leaflet / React-Leaflet (mapa) · Vitest + Testing Library · pnpm.
+
+## Arquitectura
+
+Dirección de dependencia: `app → features → shared → core`. Las fronteras las
+aplica ESLint (`eslint-plugin-boundaries`) — romperlas es error de lint, no solo
+convención.
+
+```
+src/
+  app/        composition root: providers, router, layout. Sin lógica de negocio.
+  features/   el dominio: candidatos, campanas, rutas, indice, canasta,
+              establecimientos-informales, admin, auth, predicciones, reportes...
+              Cada feature: api/ (hooks TanStack Query), components/, model/,
+              routes/.
+  shared/     UI y utilidades agnósticas al dominio (Button, Modal, Table, toasts,
+              helpers de geo, cliente Axios genérico).
+  core/       infraestructura: api (interceptores, auth header), auth (sesión,
+              roles, guardias), query (QueryClient), config.
+```
+
+## Requisitos
+
+Node ≥ 20, pnpm ≥ 9 (el repo fija `pnpm@11.9.0` vía `packageManager`).
+
+## Desarrollo local
+
+```bash
+pnpm install
+pnpm dev          # http://localhost:5174 (puerto fijo, strictPort)
+```
+
+El proxy `/api` de Vite reenvía al backend (por defecto `http://localhost:8080`,
+sobreescribible con `VITE_API_PROXY`). Necesitas el backend corriendo aparte — ver
+el README del repo `backend-canaco`:
+
+```bash
+# repo del backend:
+python app.py                              # backend en :8765
+# este repo:
+VITE_API_PROXY=http://localhost:8765 pnpm dev   # si el backend no está en :8080
+```
+
+Copia `.env.example` a `.env.local` para la config de Firebase (claves públicas del
+cliente, no son secretas pero varían por entorno):
+
+```
+VITE_API_BASE_URL=/api
+VITE_FIREBASE_API_KEY=...
+VITE_FIREBASE_AUTH_DOMAIN=...
+VITE_FIREBASE_PROJECT_ID=...
+VITE_FIREBASE_APP_ID=...
+```
 
 ## Comandos
 
 ```bash
-pnpm dev        # http://localhost:8765 (puerto fijo, strictPort) — proxy /api → backend
-pnpm typecheck  # tsc -b
-pnpm lint       # ESLint con fronteras de arquitectura
-pnpm test       # vitest
-pnpm build      # tsc -b && vite build
-pnpm format     # prettier + orden de clases Tailwind
+pnpm dev         # servidor de desarrollo
+pnpm typecheck   # tsc -b — sin emitir, solo verifica tipos
+pnpm lint        # ESLint (incluye fronteras de arquitectura y límites de tamaño)
+pnpm test        # vitest run — suite completa
+pnpm test:watch  # vitest en modo watch
+pnpm build       # typecheck + build de producción (dist/)
+pnpm format      # prettier + orden de clases Tailwind
 ```
 
-### Arranque en desarrollo (puertos)
+## Autenticación y roles
 
-El frontend corre en **8765** (`strictPort`: falla si está ocupado, no salta de puerto).
-El backend FastAPI usa **8765 por defecto también**, así que en dev hay que separarlos:
+Firebase Auth (correo/contraseña). El token se adjunta en cada request vía
+interceptor de Axios (`core/api`) y se refresca automáticamente. Dos roles:
+`admin` (acceso completo) y `tecnico` (Ruta, Reportes, Campañas y
+Establecimientos — ver `NavTabs.tsx`). Las rutas protegidas usan loaders de React
+Router (`requireAuth` / `requireRole`).
 
-```bash
-# terminal 1 — backend en 8080 (coincide con el proxy por defecto de Vite)
-cd backend && PORT=8080 python app.py
+## Testing
 
-# terminal 2 — frontend en 8765
-cd frontend && pnpm dev
-```
+Vitest + Testing Library, ambiente `jsdom`. Los tests viven junto al código que
+prueban (`Componente.test.tsx`). No hay mocks globales de red: cada test mockea el
+módulo de API que necesita con `vi.mock`.
 
-El proxy `/api` de Vite apunta a `http://localhost:8080` (sobreescribible con
-`VITE_API_PROXY`). En producción no hay conflicto: el backend en 8765 sirve el `dist`
-compilado y no interviene Vite.
+## Despliegue
 
-## Arquitectura (dirección del flujo: app → features → shared → core)
-
-- `src/app/` composition root: providers, router. Sin lógica de negocio.
-- `src/features/` el dominio (ver `src/features/README.md`).
-- `src/shared/` UI/hooks/lib agnósticos al dominio.
-- `src/core/` infraestructura: `api` (Axios + interceptores), `auth`, `query`, `config`.
-
-Las fronteras las aplica `eslint.config.js` (eslint-plugin-boundaries): romperlas es error de lint.
-
-## Plan de fases
-
-0. ✅ Andamiaje + guardarraíles (este scaffold)
-1. ✅ `core/auth` + login + router protegido (token fresco por request, logout-on-401,
-   guardias `requireAuth`/`requireRole`, técnico aterriza en /campanas)
-2. ✅ Design system `shared/ui` (Badge, Modal, Tabs, Toast, Table, Skeleton, Spinner,
-   SelectField) + `MapCanvas` (wrapper React-Leaflet)
-3. ✅ `candidatos` (mapa + lista + filtros)
-4. ✅ `reportes` · `rutas` · `colonias-zonas`
-5. ✅ `campanas` + plantillas (vista admin/técnico, modal de visita con campos
-   dinámicos, editor de plantillas, cámara reutilizable en `shared/ui`)
-6. ✅ `predicciones` (predicción por clic + índice + validación) + `admin`
-   (usuarios, asignaciones, mi cuenta + cambio de contraseña)
-7. 🚧 Endurecimiento (CSP, App Check, manualChunks, ErrorBoundary — hecho) y
-   **corte del legacy** (pendiente, requiere backend/deploy → `docs/CUTOVER.md`)
+No hay despliegue independiente del frontend: se construye dentro del `Dockerfile`
+del backend (`pnpm build` → `dist/`) y se publica junto con la API como un único
+contenedor en Cloud Run. Ver `DEPLOY.md` en el repo del backend.
