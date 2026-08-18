@@ -5,7 +5,7 @@ CANACO SERVYTUR Mérida. Cruza datos de Google Places, DENUE (INEGI) y visitas d
 campo para identificar comercios informales, calcular rutas de visita optimizadas,
 estimar el índice de informalidad y dar seguimiento a campañas de formalización.
 
-> El frontend (React) vive en su propio repositorio: **[frontend-canaco](#)**.
+> El frontend (React) vive en su propio repositorio: **[geoformal-frontend](https://github.com/Techmaleon/geoformal-frontend)**.
 > Este repo es solo el backend; en producción ambos se despliegan como un único
 > contenedor (ver [`DEPLOY.md`](DEPLOY.md)).
 
@@ -70,7 +70,7 @@ token y determinan qué rutas/acciones ve cada usuario (ver `backend/core/auth.p
 ## Desarrollo junto al frontend
 
 El frontend corre por separado con Vite y su proxy `/api` apunta al backend. Ver el
-README del repo `frontend-canaco` para el detalle; en resumen:
+README del repo `geoformal-frontend` para el detalle; en resumen:
 
 ```bash
 python app.py          # backend en :8765

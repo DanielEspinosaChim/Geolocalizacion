@@ -5,7 +5,7 @@ CANACO SERVYTUR Mérida: mapa de candidatos a informalidad, rutas de visita
 optimizadas, campañas de campo, índice de informalidad, canasta básica y
 administración de usuarios.
 
-> El backend (FastAPI) vive en su propio repositorio: **[backend-canaco](#)**.
+> El backend (FastAPI) vive en su propio repositorio: **[geoformal-backend](https://github.com/Techmaleon/geoformal-backend)**.
 > En producción, este frontend se compila (`pnpm build`) y el backend lo sirve
 > como estático — no hay servidor Node en producción.
 
@@ -47,7 +47,7 @@ pnpm dev          # http://localhost:5174 (puerto fijo, strictPort)
 
 El proxy `/api` de Vite reenvía al backend (por defecto `http://localhost:8080`,
 sobreescribible con `VITE_API_PROXY`). Necesitas el backend corriendo aparte — ver
-el README del repo `backend-canaco`:
+el README del repo `geoformal-backend`:
 
 ```bash
 # repo del backend:
