@@ -1,56 +1,17 @@
-import { LocateFixed, Store } from 'lucide-react';
+import { Store } from 'lucide-react';
 import { useState } from 'react';
-import { obtenerGPS } from '@shared/lib/geo';
-import { reverseGeocode } from '@shared/api';
-import {
-  Button,
-  Combobox,
-  FotoField,
-  Modal,
-  ModalFooter,
-  TextField,
-  TextareaField,
-  toast,
-} from '@shared/ui';
+import { Button, Combobox, FotoField, Modal, ModalFooter, TextField, TextareaField, toast } from '@shared/ui';
 import { useRegistrarEstablecimiento } from '../api/useEstablecimientos';
-import {
-  GIROS_COMUNES,
-  STATUS_ESTABLECIMIENTO,
-  STATUS_META,
-  type StatusEstablecimiento,
-} from '../model/establecimiento';
+import { GIROS_COMUNES, type StatusEstablecimiento } from '../model/establecimiento';
+import { StatusSelector } from './StatusSelector';
+import { UbicacionField, useCapturaUbicacion } from './UbicacionField';
 
 interface Props {
   open: boolean;
   onClose: () => void;
 }
 
-interface Ubicacion {
-  lat: number;
-  lng: number;
-  direccion: string;
-}
-
-const TONE_CLASES: Record<string, { activo: string; inactivo: string }> = {
-  warning: {
-    activo: 'border-warning bg-warning/10 text-warning',
-    inactivo: 'border-border text-fg-muted hover:border-warning/50 hover:text-warning',
-  },
-  info: {
-    activo: 'border-info bg-info/10 text-info',
-    inactivo: 'border-border text-fg-muted hover:border-info/50 hover:text-info',
-  },
-  success: {
-    activo: 'border-success bg-success/10 text-success',
-    inactivo: 'border-border text-fg-muted hover:border-success/50 hover:text-success',
-  },
-  danger: {
-    activo: 'border-danger bg-danger/10 text-danger',
-    inactivo: 'border-border text-fg-muted hover:border-danger/50 hover:text-danger',
-  },
-};
-
-export function RegistroEstablecimientoModal({ open, onClose }: Props) {
+function useRegistroForm(onClose: () => void) {
   const [nombre, setNombre] = useState('');
   const [nombreAsesor, setNombreAsesor] = useState('');
   const [status, setStatus] = useState<StatusEstablecimiento>('informal');
@@ -58,23 +19,10 @@ export function RegistroEstablecimientoModal({ open, onClose }: Props) {
   const [notas, setNotas] = useState('');
   const [foto, setFoto] = useState<File | null>(null);
   const [fotoKey, setFotoKey] = useState(0);
-  const [ubicacion, setUbicacion] = useState<Ubicacion | null>(null);
-  const [buscandoGPS, setBuscandoGPS] = useState(false);
+  const { ubicacion, buscando: buscandoGPS, capturar: capturarGPS, reset: resetUbicacion } =
+    useCapturaUbicacion();
 
   const registrar = useRegistrarEstablecimiento();
-
-  async function capturarGPS() {
-    setBuscandoGPS(true);
-    try {
-      const pos = await obtenerGPS();
-      const dir = await reverseGeocode(pos.lat, pos.lng);
-      setUbicacion({ lat: pos.lat, lng: pos.lng, direccion: dir });
-    } catch (e) {
-      toast.error(e instanceof Error ? e.message : 'No se pudo obtener tu ubicación');
-    } finally {
-      setBuscandoGPS(false);
-    }
-  }
 
   function resetForm() {
     setNombre('');
@@ -84,7 +32,7 @@ export function RegistroEstablecimientoModal({ open, onClose }: Props) {
     setNotas('');
     setFoto(null);
     setFotoKey((k) => k + 1);
-    setUbicacion(null);
+    resetUbicacion();
   }
 
   function handleClose() {
@@ -114,133 +62,87 @@ export function RegistroEstablecimientoModal({ open, onClose }: Props) {
         foto,
         nombre_asesor: nombreAsesor.trim(),
       },
-      {
-        onSuccess: () => {
-          resetForm();
-          onClose();
-        },
-      },
+      { onSuccess: () => { resetForm(); onClose(); } },
     );
   }
 
+  return {
+    nombre, setNombre,
+    nombreAsesor, setNombreAsesor,
+    status, setStatus,
+    giro, setGiro,
+    notas, setNotas,
+    fotoKey, setFoto,
+    ubicacion, buscandoGPS, capturarGPS,
+    registrar,
+    handleClose,
+    handleSubmit,
+  };
+}
+
+export function RegistroEstablecimientoModal({ open, onClose }: Props) {
+  const f = useRegistroForm(onClose);
+
   return (
-    <Modal open={open} onClose={handleClose} title="Registrar establecimiento">
-      <form id="form-establecimiento" onSubmit={handleSubmit} className="grid gap-4 p-4">
-        {/* Nombre */}
+    <Modal open={open} onClose={f.handleClose} title="Registrar establecimiento">
+      <form id="form-establecimiento" onSubmit={f.handleSubmit} className="grid gap-4 p-4">
         <TextField
           label="Nombre del establecimiento"
           required
-          autoFocus
           placeholder="Ej. Tienda de doña María"
-          value={nombre}
-          onChange={(e) => setNombre(e.target.value)}
+          value={f.nombre}
+          onChange={(e) => f.setNombre(e.target.value)}
         />
 
-        {/* Asesor responsable */}
         <TextField
           label="Nombre del asesor responsable"
           placeholder="Ej. Juan Pérez"
-          value={nombreAsesor}
-          onChange={(e) => setNombreAsesor(e.target.value)}
+          value={f.nombreAsesor}
+          onChange={(e) => f.setNombreAsesor(e.target.value)}
         />
 
-        {/* Status */}
-        <div className="grid gap-2">
-          <span className="text-xs2 font-bold uppercase tracking-wider text-fg-subtle">
-            Estado del establecimiento
-          </span>
-          <div className="grid grid-cols-2 gap-2">
-            {STATUS_ESTABLECIMIENTO.map((s) => {
-              const meta = STATUS_META[s];
-              const clases = TONE_CLASES[meta.tone];
-              return (
-                <button
-                  key={s}
-                  type="button"
-                  aria-pressed={status === s}
-                  onClick={() => setStatus(s)}
-                  className={`rounded-control border px-3 py-2 text-left transition-colors ${
-                    status === s ? clases.activo : clases.inactivo
-                  }`}
-                >
-                  <p className="text-sm font-semibold">{meta.label}</p>
-                  <p className="text-xs opacity-70">{meta.descripcion}</p>
-                </button>
-              );
-            })}
-          </div>
-        </div>
+        <StatusSelector status={f.status} onChange={f.setStatus} />
 
-        {/* Giro */}
         <Combobox
           label="Giro o tipo (opcional)"
           clearable
           options={GIROS_COMUNES.map((g) => ({ value: g, label: g }))}
-          value={giro || null}
-          onChange={(v) => setGiro(v ?? '')}
+          value={f.giro || null}
+          onChange={(v) => f.setGiro(v ?? '')}
         />
 
-        {/* Ubicación GPS */}
-        <div className="grid gap-2">
-          <span className="text-xs2 font-bold uppercase tracking-wider text-fg-subtle">
-            Ubicación
-          </span>
-          <Button
-            type="button"
-            variant={ubicacion ? 'secondary' : 'primary'}
-            loading={buscandoGPS}
-            onClick={() => void capturarGPS()}
-          >
-            {!buscandoGPS && <LocateFixed className="h-4 w-4" aria-hidden="true" />}
-            {buscandoGPS
-              ? 'Obteniendo ubicación…'
-              : ubicacion
-                ? 'Actualizar ubicación'
-                : 'Capturar mi ubicación'}
-          </Button>
-          {ubicacion && (
-            <TextField
-              label="Dirección detectada"
-              readOnly
-              value={ubicacion.direccion}
-              className="border-success/40"
-            />
-          )}
-          {ubicacion && (
-            <p className="text-xs text-fg-subtle">
-              Lat {ubicacion.lat.toFixed(6)}, Lng {ubicacion.lng.toFixed(6)}
-            </p>
-          )}
-        </div>
+        <UbicacionField
+          ubicacion={f.ubicacion}
+          buscando={f.buscandoGPS}
+          onCapturar={() => void f.capturarGPS()}
+        />
 
-        {/* Notas */}
         <TextareaField
           label="Notas (opcional)"
           placeholder="Descripción, horario, observaciones, motivo de cierre…"
-          value={notas}
-          onChange={(e) => setNotas(e.target.value)}
+          value={f.notas}
+          onChange={(e) => f.setNotas(e.target.value)}
         />
 
-        {/* Foto */}
         <div className="grid gap-1.5">
           <span className="text-xs2 font-bold uppercase tracking-wider text-fg-subtle">
             Foto del establecimiento (opcional)
           </span>
-          <FotoField key={fotoKey} onChange={(f) => setFoto(f)} />
+          <FotoField key={f.fotoKey} onChange={(file) => f.setFoto(file)} />
         </div>
       </form>
 
       <ModalFooter>
-        <Button variant="ghost" onClick={handleClose} disabled={registrar.isPending}>
+        <Button variant="ghost" onClick={f.handleClose} disabled={f.registrar.isPending}>
           Cancelar
         </Button>
         <Button
           type="submit"
           form="form-establecimiento"
-          loading={registrar.isPending}
-          disabled={!nombre.trim() || !ubicacion}
+          loading={f.registrar.isPending}
+          disabled={!f.nombre.trim() || !f.ubicacion}
         >
-          {!registrar.isPending && <Store className="h-4 w-4" aria-hidden="true" />}
+          {!f.registrar.isPending && <Store className="h-4 w-4" aria-hidden="true" />}
           Guardar
         </Button>
       </ModalFooter>

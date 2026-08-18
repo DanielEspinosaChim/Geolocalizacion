@@ -1,8 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { http } from '@core/api';
 import { apiClient } from '@shared/api';
 import { toast } from '@shared/ui';
 import { candidatosKeys } from '@features/candidatos';
-import { http } from '@core/api';
 import {
   establecimientoListSchema,
   type Establecimiento,

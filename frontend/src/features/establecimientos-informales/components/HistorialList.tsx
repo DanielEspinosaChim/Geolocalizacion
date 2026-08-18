@@ -1,5 +1,5 @@
-import { EmptyState, QueryBoundary, Table, TBody, Td, Th, THead, Tr } from '@shared/ui';
 import { ClipboardList } from 'lucide-react';
+import { EmptyState, QueryBoundary, Table, TBody, Td, Th, THead, Tr } from '@shared/ui';
 import { useHistorialCambios } from '../api/useEstablecimientos';
 
 const TIPO_LABELS: Record<string, string> = {

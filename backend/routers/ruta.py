@@ -85,7 +85,15 @@ def calcular_ruta(body: dict = Body(...)):
         raise HTTPException(400, "Se necesitan al menos 2 puntos")
 
     id_set   = set(place_ids)
-    cand_map = {c["place_id"]: c for c in get_candidatos() if c.get("place_id") in id_set}
+    # Los docs de campo (fuente="campo") no traen place_id propio — el frontend
+    # usa el id de Firestore como place_id (mismo fallback que rebuild_slim_json
+    # en cache.py). Sin este fallback aquí, esos puntos nunca hacían match y la
+    # ruta fallaba con "No se encontraron suficientes puntos con coordenadas".
+    cand_map = {}
+    for c in get_candidatos():
+        pid = c.get("place_id") or c.get("id", "")
+        if pid in id_set:
+            cand_map[pid] = c
 
     selected    = []
     descartados = []
@@ -95,7 +103,7 @@ def calcular_ruta(body: dict = Body(...)):
         if hint and hint.get("lat") is not None and hint.get("lng") is not None:
             selected.append(hint)
         elif cand and cand.get("lat") is not None and cand.get("lng") is not None:
-            selected.append(cand)
+            selected.append({**cand, "place_id": pid})
         else:
             descartados.append({"id": pid, "nombre": (hint or {}).get("nombre") or pid})
 
