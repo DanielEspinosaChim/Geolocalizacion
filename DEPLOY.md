@@ -2,8 +2,8 @@
 
 Despliega la app completa (frontend React + backend FastAPI, en un solo contenedor) a Cloud Run.
 
-- **Proyecto GCP:** `videoimet`
-- **Servicio:** `geolocalizacion-merida`
+- **Proyecto GCP:** `canaco-info` (el mismo proyecto donde viven Firestore, Auth y el bucket de fotos — todo consolidado en un solo lugar)
+- **Servicio:** `geoformal`
 - **Región:** `us-central1`
 
 ## Requisitos (una sola vez)
@@ -13,7 +13,7 @@ Despliega la app completa (frontend React + backend FastAPI, en un solo contened
    ```
    gcloud auth login
    ```
-   (abre el navegador, inicia sesión con la cuenta que tiene acceso al proyecto `videoimet`).
+   (abre el navegador, inicia sesión con la cuenta que tiene acceso al proyecto `canaco-info`).
 3. Tener un archivo `.env` en la raíz del repo con:
    ```
    GOOGLE_MAPS_API_KEY=tu_api_key_aquí
@@ -51,7 +51,7 @@ Tarda varios minutos (el build del frontend + la subida de la imagen son lo más
 
 - **Verificar que quedó bien:**
   ```
-  gcloud run services describe geolocalizacion-merida --region=us-central1 --project=videoimet --format="value(status.url)"
+  gcloud run services describe geoformal --region=us-central1 --project=canaco-info --format="value(status.url)"
   ```
   Abre esa URL y prueba login + un flujo básico (mapa, campañas).
 
@@ -59,9 +59,9 @@ Tarda varios minutos (el build del frontend + la subida de la imagen son lo más
 
 Cloud Run guarda todas las revisiones anteriores. Para volver a la anterior:
 ```
-gcloud run services update-traffic geolocalizacion-merida --region=us-central1 --project=videoimet --to-revisions=REVISION_ANTERIOR=100
+gcloud run services update-traffic geoformal --region=us-central1 --project=canaco-info --to-revisions=REVISION_ANTERIOR=100
 ```
 Lista las revisiones disponibles con:
 ```
-gcloud run revisions list --service=geolocalizacion-merida --region=us-central1 --project=videoimet
+gcloud run revisions list --service=geoformal --region=us-central1 --project=canaco-info
 ```

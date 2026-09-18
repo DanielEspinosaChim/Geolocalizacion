@@ -743,15 +743,22 @@ def _get_gemini_client():
     global _gemini_client, _gemini_types
     if _gemini_client is None:
         import os
+        from pathlib import Path
+
+        import google.auth
         from google import genai as gai
         from google.genai import types as gtypes
         from google.oauth2 import service_account as sa_mod
 
+        scopes  = ["https://www.googleapis.com/auth/cloud-platform"]
         sa_file = os.environ.get("GOOGLE_APPLICATION_CREDENTIALS", "service_account.json")
-        _creds = sa_mod.Credentials.from_service_account_file(
-            sa_file,
-            scopes=["https://www.googleapis.com/auth/cloud-platform"],
-        )
+        if Path(sa_file).exists():
+            # Dev local: archivo de credenciales en disco.
+            _creds = sa_mod.Credentials.from_service_account_file(sa_file, scopes=scopes)
+        else:
+            # Cloud Run: sin archivo local, usa las credenciales por defecto del
+            # entorno (la cuenta de servicio adjunta al servicio).
+            _creds, _ = google.auth.default(scopes=scopes)
         _gemini_client = gai.Client(
             enterprise=True,
             project="canaco-info",

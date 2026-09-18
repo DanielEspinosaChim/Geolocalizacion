@@ -19,7 +19,9 @@ RUN pip install --no-cache-dir -r requirements.prod.txt
 
 COPY app.py .
 COPY backend/ backend/
-COPY service_account.json .
+# Sin credenciales en la imagen: en Cloud Run se usa ADC vía la cuenta de
+# servicio adjunta al servicio (ver backend/core/firebase.py y
+# backend/routers/canasta.py). service_account.json solo existe en dev local.
 # Frontend ya compilado desde la etapa web (no se copia el código fuente)
 COPY --from=web /web/dist ./frontend/dist
 COPY data/procesado/predicciones_zonas.csv data/procesado/

@@ -1,8 +1,8 @@
 apiVersion: serving.knative.dev/v1
 kind: Service
 metadata:
-  name: geolocalizacion-merida
-  namespace: '589026168608'
+  name: geoformal
+  namespace: '1065227431213'
   annotations:
     run.googleapis.com/ingress: all
     run.googleapis.com/invoker-iam-disabled: 'true'
@@ -15,9 +15,9 @@ spec:
     spec:
       containerConcurrency: 160
       timeoutSeconds: 300
-      serviceAccountName: 589026168608-compute@developer.gserviceaccount.com
+      serviceAccountName: firebase-adminsdk-fbsvc@canaco-info.iam.gserviceaccount.com
       containers:
-      - image: us-central1-docker.pkg.dev/videoimet/cloud-run-source-deploy/geolocalizacion-merida:latest
+      - image: us-central1-docker.pkg.dev/canaco-info/cloud-run-source-deploy/geoformal:latest
         ports:
         - containerPort: 8080
           name: http1
@@ -27,7 +27,7 @@ spec:
             memory: 2Gi
         env:
         - name: GOOGLE_MAPS_API_KEY
-          value: ""  # se inyecta vía deploy.sh desde .env local
+          value: ""  # se inyecta vía deploy.ps1/deploy.sh desde .env local
   traffic:
   - latestRevision: true
     percent: 100
